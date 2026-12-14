@@ -29,7 +29,7 @@ Das genaue Format der Dateien steht in **[DATENFORMAT.md](DATENFORMAT.md)**.
 
 1. [Node.js](https://nodejs.org) installieren (Version 22 oder neuer, «LTS» wählen).
 2. Einen Editor installieren, z.B. [Visual Studio Code](https://code.visualstudio.com).
-3. Ein Terminal im Ordner `website` öffnen (in VS Code: Menü *Terminal → Neues Terminal*) und eingeben:
+3. Ein Terminal im Projektordner (dort, wo `package.json` liegt) öffnen (in VS Code: Menü *Terminal → Neues Terminal*) und eingeben:
 
    ```
    npm install
@@ -102,8 +102,8 @@ Das Projekt ist fertig konfiguriert (`netlify.toml`), du musst nichts einstellen
 
 ### Mit GitHub (empfohlen – danach geht alles automatisch)
 
-1. Kostenloses Konto auf [github.com](https://github.com) erstellen und ein Repository
-   für die Website anlegen (siehe `../README.md`, Abschnitt «Trennen»).
+1. Die Website liegt im GitHub-Repository
+   `JanisBorer/schuetzen-website`. Die Daten schreibt die App [schuetzen-app](https://github.com/JanisBorer/schuetzen-app) hinein.
 2. Kostenloses Konto auf [netlify.com](https://www.netlify.com) erstellen
    (am einfachsten «Sign up with GitHub»).
 3. In Netlify: **Add new site → Import an existing project → GitHub** → dein Repository wählen.

@@ -1,0 +1,12 @@
+# Alle Textdateien immer mit LF (auch unter Windows), siehe DATENFORMAT.md:
+# Die App vergleicht Dateien byte-genau; CRLF würde jede Datei als «geändert» melden.
+* text=auto eol=lf
+
+# Binärdateien nie verändern
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.db binary
