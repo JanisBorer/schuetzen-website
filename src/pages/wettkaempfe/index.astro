@@ -1,0 +1,13 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import WettkampfTabelle from '../../components/WettkampfTabelle.astro';
+import { getAlleWettkaempfe } from '../../lib/daten';
+
+const wettkaempfe = await getAlleWettkaempfe();
+---
+
+<Layout titel="Wettkämpfe">
+  <h1>Wettkämpfe</h1>
+  <p class="leise">Klicke auf einen Wettkampf, um die Rangliste zu sehen.</p>
+  <WettkampfTabelle wettkaempfe={wettkaempfe} />
+</Layout>

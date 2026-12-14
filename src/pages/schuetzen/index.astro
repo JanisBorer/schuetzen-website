@@ -1,0 +1,46 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getAlleSchuetzen } from '../../lib/daten';
+
+const schuetzen = await getAlleSchuetzen();
+---
+
+<Layout titel="Schützen">
+  <h1>Schützen</h1>
+  <p class="leise">Klicke auf einen Namen, um alle Resultate zu sehen.</p>
+
+  {schuetzen.length === 0 && <p class="leise">Noch keine Schützen erfasst.</p>}
+  {
+    schuetzen.length > 0 && (
+      <div class="tabelle-scroll">
+        <table class="klickbar">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col" class="zahl">Jahrgang</th>
+              <th scope="col" class="zahl">Wettkämpfe</th>
+            </tr>
+          </thead>
+          <tbody>
+            {schuetzen.map(({ schuetze, teilnahmen }) => {
+              const href = `/schuetzen/${schuetze.id}`;
+              return (
+                <tr>
+                  <td>
+                    <a href={href} class="haupt">{schuetze.data.name}</a>
+                  </td>
+                  <td class="zahl">
+                    <a href={href} tabindex="-1" aria-hidden="true">{schuetze.data.jahrgang}</a>
+                  </td>
+                  <td class="zahl">
+                    <a href={href} tabindex="-1" aria-hidden="true">{teilnahmen.length}</a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</Layout>

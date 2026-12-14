@@ -1,0 +1,43 @@
+---
+import { formatDatum, type Wettkampf } from '../lib/daten';
+
+interface Props {
+  wettkaempfe: Wettkampf[];
+}
+const { wettkaempfe } = Astro.props;
+---
+
+{wettkaempfe.length === 0 && <p class="leise">Noch keine Wettkämpfe vorhanden.</p>}
+{
+  wettkaempfe.length > 0 && (
+    <div class="tabelle-scroll">
+      <table class="klickbar">
+        <thead>
+          <tr>
+            <th scope="col">Datum</th>
+            <th scope="col">Wettkampf</th>
+            <th scope="col">Disziplin</th>
+          </tr>
+        </thead>
+        <tbody>
+          {wettkaempfe.map((w) => {
+            const href = `/wettkaempfe/${w.id}`;
+            return (
+              <tr>
+                <td>
+                  <a href={href} tabindex="-1" aria-hidden="true">{formatDatum(w.data.datum)}</a>
+                </td>
+                <td>
+                  <a href={href} class="haupt">{w.data.name}</a>
+                </td>
+                <td>
+                  <a href={href} tabindex="-1" aria-hidden="true">{w.data.disziplin}</a>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}

@@ -1,0 +1,203 @@
+/* ==========================================================================
+   VEREINSFARBEN – nur hier anpassen
+   ========================================================================== */
+:root {
+  --farbe-primaer: #1f4e3d;        /* Hauptfarbe: Kopfzeile, Links, Buttons */
+  --farbe-primaer-hell: #e6efe9;   /* helle Variante: Hover, Tabellenkopf */
+  --farbe-akzent: #c8102e;         /* Akzent: aktive Navigation, Hervorhebungen */
+  --farbe-akzent-hell: #fbeaec;    /* helle Variante: Hintergrund des Resultats */
+  --farbe-text: #1d1d1f;
+  --farbe-text-leise: #5c5f66;
+  --farbe-hintergrund: #ffffff;
+  --farbe-flaeche: #f6f7f8;        /* Hintergrund von Karten und Footer */
+  --farbe-linie: #dde1e5;
+
+  --schrift: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --breite: 60rem;                 /* maximale Inhaltsbreite */
+  --radius: 6px;
+}
+
+/* ==========================================================================
+   Grundlagen
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--schrift);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--farbe-text);
+  background: var(--farbe-hintergrund);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main { flex: 1; }
+
+.container {
+  width: 100%;
+  max-width: var(--breite);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 1.5em 0 0.5em; }
+h1 { font-size: 1.9rem; margin-top: 1.25em; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.15rem; }
+
+a { color: var(--farbe-primaer); }
+a:hover { color: var(--farbe-akzent); }
+
+img { max-width: 100%; height: auto; border-radius: var(--radius); }
+
+.leise { color: var(--farbe-text-leise); font-size: 0.95rem; }
+
+/* ==========================================================================
+   Kopfzeile / Navigation
+   ========================================================================== */
+.kopf {
+  background: var(--farbe-primaer);
+  color: #fff;
+}
+.kopf .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.kopf .logo {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+.kopf nav ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0;
+}
+.kopf nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 0.25rem 0;
+  border-bottom: 3px solid transparent;
+}
+.kopf nav a:hover,
+.kopf nav a[aria-current='page'] {
+  border-bottom-color: var(--farbe-akzent);
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.fuss {
+  background: var(--farbe-flaeche);
+  border-top: 1px solid var(--farbe-linie);
+  margin-top: 3rem;
+  padding: 1.5rem 0;
+  font-size: 0.95rem;
+}
+.fuss .container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+}
+.fuss p { margin: 0; }
+
+/* ==========================================================================
+   Karten (News-Übersicht)
+   ========================================================================== */
+.karten {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+.karte {
+  background: var(--farbe-flaeche);
+  border: 1px solid var(--farbe-linie);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+.karte h3 { margin: 0.15em 0 0.35em; }
+.karte p { margin: 0.25em 0; }
+
+/* ==========================================================================
+   Tabellen – auf dem Handy horizontal scrollbar
+   ========================================================================== */
+.tabelle-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--farbe-linie);
+  border-radius: var(--radius);
+  margin: 0.75rem 0 1.5rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+th, td {
+  text-align: left;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--farbe-linie);
+}
+th {
+  background: var(--farbe-primaer-hell);
+  font-weight: 600;
+}
+tbody tr:last-child td { border-bottom: none; }
+td.zahl, th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Ganze Zeile klickbar: jede Zelle enthält einen Link, der die Zelle füllt */
+.klickbar td { padding: 0; }
+.klickbar td a {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  color: inherit;
+  text-decoration: none;
+}
+.klickbar tbody tr:hover { background: var(--farbe-primaer-hell); }
+.klickbar tbody tr:focus-within { outline: 2px solid var(--farbe-primaer); outline-offset: -2px; }
+.klickbar td a.haupt { color: var(--farbe-primaer); font-weight: 600; }
+
+/* ==========================================================================
+   Sonstiges
+   ========================================================================== */
+.begruessung {
+  font-size: 1.15rem;
+  max-width: 42rem;
+}
+.mehr { margin-top: 0.75rem; }
+
+.steckbrief {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1.5rem;
+}
+.steckbrief dt { font-weight: 600; }
+.steckbrief dd { margin: 0; }
+
+.inhalt { max-width: 42rem; }
+.inhalt table { white-space: normal; }
+
+/* Ranglisten: Einzelwerte und massgebendes Resultat */
+td.punkte { font-variant-numeric: tabular-nums; color: var(--farbe-text-leise); }
+td.resultat {
+  font-weight: 700;
+  color: var(--farbe-akzent);
+  background: var(--farbe-akzent-hell);
+}

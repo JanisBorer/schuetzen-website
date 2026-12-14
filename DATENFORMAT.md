@@ -1,0 +1,276 @@
+# Datenformat der Export-Dateien (Version 1)
+
+Diese Datei ist der **Vertrag** zwischen der WPF-App (schreibt die Dateien) und der
+Website (liest die Dateien). Beide Projekte halten sich exakt an diese Beschreibung.
+Wer etwas am Format ändert, ändert es zuerst hier – und dann in **beiden** Projekten.
+
+Eine identische Kopie dieser Datei liegt in `website/` und in `wpf/`.
+
+---
+
+## 1. Überblick
+
+Die WPF-App erzeugt beim «Veröffentlichen» aus der SQLite-Datenbank **alle** folgenden
+Dateien neu. Pfade sind relativ zum Wurzelordner der Website (dort, wo `package.json` liegt)
+und verwenden immer `/` als Trennzeichen.
+
+| Inhalt     | Ordner                     | Dateiname                        | Format                    |
+| ---------- | -------------------------- | -------------------------------- | ------------------------- |
+| Schützen   | `src/content/schuetzen/`   | `<slug>.json`                    | JSON                      |
+| Wettkämpfe | `src/content/wettkaempfe/` | `<slug>.json`                    | JSON                      |
+| News       | `src/content/news/`        | `<slug>.md`                      | Markdown mit Frontmatter  |
+| News-Bilder| `public/bilder/news/`      | `<news-slug>.<endung>`           | Bilddatei (unverändert)   |
+
+### Verwaltete Bereiche
+
+Die App ist für genau diese vier Bereiche zuständig:
+
+- `src/content/schuetzen/*.json`
+- `src/content/wettkaempfe/*.json`
+- `src/content/news/*.md`
+- `public/bilder/news/*` (alle Dateien, keine Unterordner)
+
+Beim Veröffentlichen wird jede Datei in diesen Bereichen, die nicht mehr aus der
+Datenbank entsteht, **gelöscht**. Alles andere (z.B. `src/content/seiten/verein.md`,
+Layout, CSS) wird nie angefasst und von Hand gepflegt.
+
+---
+
+## 2. Allgemeine Regeln
+
+- **Encoding:** UTF-8 **ohne** BOM.
+- **Zeilenende:** LF (`\n`), auch unter Windows. Jede Datei endet mit genau einem `\n`.
+- **Umlaute und Sonderzeichen** stehen direkt in der Datei (`"Müller"`, nicht `"Müller"`).
+  Escaped werden nur, was JSON verlangt: `"` → `\"`, `\` → `\\`, Steuerzeichen
+  (`\n`, `\t`, sonst `\uXXXX`).
+- **Datum:** immer `JJJJ-MM-TT` (z.B. `2026-03-14`), ohne Uhrzeit.
+- **Zahlen:** ganze Zahlen ohne Anführungszeichen, ohne Tausendertrennzeichen.
+- **JSON-Layout:** 2 Leerzeichen Einrückung, Felder in der unten angegebenen Reihenfolge,
+  Zahlenlisten auf einer Zeile: `[90, 80, 88]` (Komma + Leerzeichen), leere Liste `[]`.
+- **Ids:** positive ganze Zahlen (1, 2, 3, …), pro Typ eindeutig. Die Id eines Datensatzes
+  ändert sich **nie**, auch nicht, wenn der Name geändert wird.
+
+Die genaue Formatierung ist wichtig, damit die App erkennt, welche Dateien sich wirklich
+geändert haben (Vorschau beim Veröffentlichen) und damit Import → Export exakt dieselben
+Dateien ergibt.
+
+---
+
+## 3. Slugs (Dateinamen und Adressen der Seiten)
+
+Der **Slug** ist der Dateiname ohne Endung und gleichzeitig der letzte Teil der Adresse
+auf der Website (z.B. `/schuetzen/hans-mueller-1975`).
+
+### Slug-Regel
+
+Aus einem Text wird so ein Slug:
+
+1. In Kleinbuchstaben umwandeln.
+2. Ersetzen: `ä` → `ae`, `ö` → `oe`, `ü` → `ue`, `ß` → `ss`.
+3. Übrige Akzente entfernen (`é` → `e`, `à` → `a`, `ç` → `c`, …).
+4. Jedes Zeichen, das nicht `a–z` oder `0–9` ist, wird zu `-`.
+5. Mehrere `-` hintereinander werden zu einem `-`; `-` am Anfang und Ende entfernen.
+6. Ist das Ergebnis leer, lautet der Slug `eintrag`.
+
+| Typ        | Ausgangstext                 | Beispiel                                      |
+| ---------- | ---------------------------- | --------------------------------------------- |
+| Schütze    | `Name` + ` ` + `Jahrgang`    | `René D'Alessandro 1985` → `rene-d-alessandro-1985` |
+| Wettkampf  | `Datum` + ` ` + `Name`       | `2026-06-13 Eidgenössisches Feldschiessen` → `2026-06-13-eidgenoessisches-feldschiessen` |
+| News       | `Datum` + ` ` + `Titel`      | `2026-11-28 Einladung zur GV` → `2026-11-28-einladung-zur-gv` |
+
+### Eindeutigkeit
+
+Slugs sind pro Typ eindeutig. Ergibt die Regel einen Slug, der schon vergeben ist, wird
+`-2`, `-3`, … angehängt (`hans-mueller-1975-2`).
+
+### Stabilität
+
+Der Slug wird in der Datenbank gespeichert. Er wird neu berechnet, wenn sich der
+Ausgangstext ändert (z.B. Namensänderung). Die Id bleibt dabei gleich; die alte Datei
+verschwindet beim nächsten Veröffentlichen und die neue entsteht.
+
+---
+
+## 4. Schütze: `src/content/schuetzen/<slug>.json`
+
+| Feld       | Typ          | Pflicht | Regeln                                  |
+| ---------- | ------------ | ------- | --------------------------------------- |
+| `id`       | Zahl         | ja      | positiv, eindeutig, unveränderlich      |
+| `name`     | Text         | ja      | nicht leer                              |
+| `jahrgang` | Zahl         | ja      | 4-stellig, 1900 bis aktuelles Jahr      |
+
+Weitere Felder sind nicht erlaubt.
+
+**Beispiel** `src/content/schuetzen/kaethi-zuercher-1982.json`:
+
+```json
+{
+  "id": 2,
+  "name": "Käthi Zürcher",
+  "jahrgang": 1982
+}
+```
+
+---
+
+## 5. Wettkampf: `src/content/wettkaempfe/<slug>.json`
+
+| Feld        | Typ            | Pflicht | Regeln                                   |
+| ----------- | -------------- | ------- | ---------------------------------------- |
+| `id`        | Zahl           | ja      | positiv, eindeutig, unveränderlich       |
+| `name`      | Text           | ja      | nicht leer                               |
+| `datum`     | Text           | ja      | `JJJJ-MM-TT`, gültiges Datum             |
+| `disziplin` | Text           | ja      | nicht leer                               |
+| `eintraege` | Liste          | ja      | darf leer sein                           |
+
+### Ranglisten-Eintrag (Element von `eintraege`)
+
+| Feld                | Typ               | Pflicht | Regeln                                              |
+| ------------------- | ----------------- | ------- | --------------------------------------------------- |
+| `platz`             | Zahl              | ja      | berechnet gemäss Abschnitt 7                        |
+| `schuetzeId`        | Zahl              | ja      | Id einer vorhandenen Schützen-Datei                 |
+| `name`              | Text              | ja      | Kopie aus der Schützen-Datei (muss übereinstimmen)  |
+| `jahrgang`          | Zahl              | ja      | Kopie aus der Schützen-Datei (muss übereinstimmen)  |
+| `anzahlUebungskehr` | Zahl              | ja      | ganze Zahl ≥ 0                                      |
+| `punkte10er`        | Liste von Zahlen  | ja      | beliebig viele ganze Zahlen ≥ 0, darf leer sein     |
+| `punkte5er`         | Liste von Zahlen  | ja      | beliebig viele ganze Zahlen ≥ 0, darf leer sein     |
+| `resultat`          | Zahl              | ja      | massgebendes Resultat gemäss Abschnitt 7            |
+
+- Jeder Schütze kommt pro Wettkampf **höchstens einmal** vor.
+- Die Reihenfolge der Werte in `punkte10er`/`punkte5er` ist die Erfassungsreihenfolge
+  und bleibt erhalten.
+- Die Einträge sind sortiert nach `platz` aufsteigend, bei gleichem Platz nach
+  `schuetzeId` aufsteigend.
+- `name` und `jahrgang` sind eine Kopie, damit die Datei für sich allein lesbar ist.
+  `platz` und `resultat` sind ebenfalls redundant: Die Website rechnet beides nach und
+  bricht den Build mit einer Fehlermeldung ab, wenn etwas nicht übereinstimmt.
+  So ist sichergestellt, dass App und Website gleich rechnen.
+
+**Beispiel** `src/content/wettkaempfe/2026-03-14-vereinsmeisterschaft.json`
+(gekürzt auf drei Einträge):
+
+```json
+{
+  "id": 1,
+  "name": "Vereinsmeisterschaft",
+  "datum": "2026-03-14",
+  "disziplin": "Gewehr 300m",
+  "eintraege": [
+    {
+      "platz": 1,
+      "schuetzeId": 2,
+      "name": "Käthi Zürcher",
+      "jahrgang": 1982,
+      "anzahlUebungskehr": 2,
+      "punkte10er": [92, 95, 89],
+      "punkte5er": [48, 47],
+      "resultat": 143
+    },
+    {
+      "platz": 2,
+      "schuetzeId": 1,
+      "name": "Hans Müller",
+      "jahrgang": 1975,
+      "anzahlUebungskehr": 1,
+      "punkte10er": [94, 90],
+      "punkte5er": [47, 49],
+      "resultat": 143
+    },
+    {
+      "platz": 3,
+      "schuetzeId": 6,
+      "name": "Lea Gerber",
+      "jahrgang": 2007,
+      "anzahlUebungskehr": 4,
+      "punkte10er": [80, 84, 86, 83],
+      "punkte5er": [],
+      "resultat": 86
+    }
+  ]
+}
+```
+
+---
+
+## 6. News: `src/content/news/<slug>.md`
+
+Aufbau: Frontmatter zwischen zwei Zeilen `---`, danach eine Leerzeile und der Text
+in Markdown.
+
+| Feld              | Typ   | Pflicht | Regeln                                                  |
+| ----------------- | ----- | ------- | ------------------------------------------------------- |
+| `id`              | Zahl  | ja      | positiv, eindeutig, unveränderlich                      |
+| `titel`           | Text  | ja      | nicht leer                                              |
+| `datum`           | Datum | ja      | `JJJJ-MM-TT`, **ohne** Anführungszeichen                |
+| `zusammenfassung` | Text  | ja      | nicht leer, eine Zeile                                  |
+| `bild`            | Text  | nein    | `/bilder/news/<news-slug>.<endung>`                     |
+| `bildtext`        | Text  | nein    | Bildlegende, nur zusammen mit `bild`                    |
+
+- Felder stehen in genau dieser Reihenfolge, jedes auf einer Zeile: `feld: wert`.
+- Textwerte stehen in doppelten Anführungszeichen und werden wie JSON-Texte escaped
+  (das ist gültiges YAML). Zahlen und Datum stehen ohne Anführungszeichen.
+- Fehlt ein optionales Feld, wird die ganze Zeile weggelassen.
+- Der Text (Markdown) ist Pflicht. Er hat keine Leerzeilen am Anfang und keine
+  Leerzeichen/Leerzeilen am Ende; die Datei endet mit einem `\n`.
+- Bild: Die Bilddatei liegt unter `public/bilder/news/<news-slug>.<endung>`.
+  Erlaubte Endungen (klein geschrieben): `jpg`, `jpeg`, `png`, `webp`, `gif`, `svg`.
+
+**Beispiel** `src/content/news/2026-06-15-starke-beteiligung-am-eidgenoessischen-feldschiessen.md`:
+
+```markdown
+---
+id: 2
+titel: "Starke Beteiligung am Eidgenössischen Feldschiessen"
+datum: 2026-06-15
+zusammenfassung: "48 Schützinnen und Schützen unseres Vereins haben teilgenommen – 19 davon mit Kranzresultat."
+bild: "/bilder/news/2026-06-15-starke-beteiligung-am-eidgenoessischen-feldschiessen.svg"
+bildtext: "Schiessbetrieb im Schützenhaus"
+---
+
+Am vergangenen Wochenende fand das **Eidgenössische Feldschiessen** statt.
+
+Ein grosses Dankeschön an alle Helferinnen und Helfer!
+```
+
+dazu die Bilddatei
+`public/bilder/news/2026-06-15-starke-beteiligung-am-eidgenoessischen-feldschiessen.svg`.
+
+---
+
+## 7. Rangierung (gilt für App und Website identisch)
+
+Für jeden Ranglisten-Eintrag:
+
+- **Bestwert 10er** = höchster Wert in `punkte10er` (leere Liste → 0)
+- **Bestwert 5er** = höchster Wert in `punkte5er` (leere Liste → 0)
+- **Resultat** (massgebend) = Bestwert 10er + Bestwert 5er
+
+Sortierung:
+
+1. Höheres **Resultat** ist besser.
+2. Bei gleichem Resultat: höherer **Bestwert 10er** ist besser.
+3. Sind beide gleich, teilen sich die Schützen denselben Platz.
+
+**Platz** = 1 + Anzahl Einträge, die *echt besser* sind. Nach einem geteilten Platz wird
+entsprechend übersprungen (1, 1, 3, …).
+
+### Rechenbeispiel
+
+| Schütze | 10er-Scheibe | 5er-Scheibe | Bestwerte | Resultat | Platz | Begründung                         |
+| ------- | ------------ | ----------- | --------- | -------- | ----- | ---------------------------------- |
+| A       | 92 · 95 · 89 | 48 · 47     | 95 + 48   | 143      | 1     | gleiches Resultat, aber 10er-Bestwert 95 > 94 |
+| B       | 94 · 90      | 47 · 49     | 94 + 49   | 143      | 2     |                                    |
+| D       | 93 · 96      | 48          | 96 + 48   | 144      | 1     | Gleichstand in beidem mit E        |
+| E       | 96           | 46 · 48     | 96 + 48   | 144      | 1     | → D und E teilen Platz 1           |
+| F       | 91 · 89 · 94 | 47 · 45     | 94 + 47   | 141      | 3     | Platz 2 wird übersprungen          |
+| G       | (leer)       | (leer)      | 0 + 0     | 0        | 4     | leere Listen zählen 0              |
+
+(A–B und D–G sind zwei getrennte Wettkämpfe.)
+
+---
+
+## 8. Änderungen am Format
+
+- Neue **optionale** Felder: zuerst hier dokumentieren, dann Website-Schema
+  (`website/src/content.config.ts`) und App (Export, Import, Tests) anpassen.
+- Änderungen, die bestehende Dateien ungültig machen: Versionsnummer im Titel erhöhen.

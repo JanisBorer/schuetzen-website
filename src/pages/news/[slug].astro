@@ -1,0 +1,35 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { getAlleNews, formatDatumLang, isoDatum, type News } from '../../lib/daten';
+
+export async function getStaticPaths() {
+  const news = await getAlleNews();
+  return news.map((beitrag) => ({ params: { slug: beitrag.id }, props: { beitrag } }));
+}
+
+interface Props {
+  beitrag: News;
+}
+const { beitrag } = Astro.props;
+const { Content } = await render(beitrag);
+---
+
+<Layout titel={beitrag.data.titel} beschreibung={beitrag.data.zusammenfassung}>
+  <article class="inhalt">
+    <p class="leise" style="margin-top: 1.5rem"><a href="/news">← Alle News</a></p>
+    <h1>{beitrag.data.titel}</h1>
+    <p class="leise">
+      <time datetime={isoDatum(beitrag.data.datum)}>{formatDatumLang(beitrag.data.datum)}</time>
+    </p>
+    {
+      beitrag.data.bild && (
+        <figure style="margin: 1rem 0">
+          <img src={beitrag.data.bild} alt={beitrag.data.bildtext ?? ''} />
+          {beitrag.data.bildtext && <figcaption class="leise">{beitrag.data.bildtext}</figcaption>}
+        </figure>
+      )
+    }
+    <Content />
+  </article>
+</Layout>

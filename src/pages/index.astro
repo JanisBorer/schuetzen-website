@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NewsListe from '../components/NewsListe.astro';
+import WettkampfTabelle from '../components/WettkampfTabelle.astro';
+import { verein } from '../config';
+import { getNeusteNews, getNeusteWettkaempfe } from '../lib/daten';
+
+const news = await getNeusteNews(3);
+const wettkaempfe = await getNeusteWettkaempfe(3);
+---
+
+<Layout>
+  <h1>{verein.name}</h1>
+  <p class="begruessung">{verein.begruessung}</p>
+
+  <h2>Neuste News</h2>
+  <NewsListe news={news} />
+  <p class="mehr"><a href="/news">Alle News →</a></p>
+
+  <h2>Neuste Wettkämpfe</h2>
+  <WettkampfTabelle wettkaempfe={wettkaempfe} />
+  <p class="mehr"><a href="/wettkaempfe">Alle Wettkämpfe und Ranglisten →</a></p>
+</Layout>

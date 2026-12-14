@@ -1,0 +1,16 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { getSeite } from '../lib/daten';
+
+// Inhalt kommt aus src/content/seiten/verein.md
+const seite = await getSeite('verein');
+const { Content } = await render(seite);
+---
+
+<Layout titel={seite.data.titel}>
+  <article class="inhalt">
+    <h1>{seite.data.titel}</h1>
+    <Content />
+  </article>
+</Layout>

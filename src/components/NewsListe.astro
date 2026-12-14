@@ -1,0 +1,25 @@
+---
+import { formatDatum, isoDatum, type News } from '../lib/daten';
+
+interface Props {
+  news: News[];
+}
+const { news } = Astro.props;
+---
+
+{news.length === 0 && <p class="leise">Noch keine News vorhanden.</p>}
+<ul class="karten">
+  {
+    news.map((beitrag) => (
+      <li class="karte">
+        <time class="leise" datetime={isoDatum(beitrag.data.datum)}>
+          {formatDatum(beitrag.data.datum)}
+        </time>
+        <h3>
+          <a href={`/news/${beitrag.id}`}>{beitrag.data.titel}</a>
+        </h3>
+        <p>{beitrag.data.zusammenfassung}</p>
+      </li>
+    ))
+  }
+</ul>

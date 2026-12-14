@@ -1,0 +1,12 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NewsListe from '../../components/NewsListe.astro';
+import { getAlleNews } from '../../lib/daten';
+
+const news = await getAlleNews();
+---
+
+<Layout titel="News">
+  <h1>News</h1>
+  <NewsListe news={news} />
+</Layout>

@@ -1,0 +1,65 @@
+---
+import '../styles/global.css';
+import { verein, navigation } from '../config';
+
+interface Props {
+  titel?: string;
+  beschreibung?: string;
+}
+
+const { titel, beschreibung = verein.begruessung } = Astro.props;
+const seitenTitel = titel ? `${titel} – ${verein.name}` : verein.name;
+
+// aktiven Navigationspunkt bestimmen
+const pfad = Astro.url.pathname.replace(/\/$/, '') || '/';
+const istAktiv = (href: string) => (href === '/' ? pfad === '/' : pfad === href || pfad.startsWith(href + '/'));
+---
+
+<!doctype html>
+<html lang="de-CH">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{seitenTitel}</title>
+    <meta name="description" content={beschreibung} />
+  </head>
+  <body>
+    <header class="kopf">
+      <div class="container">
+        <a class="logo" href="/">{verein.name}</a>
+        <nav aria-label="Hauptnavigation">
+          <ul>
+            {
+              navigation.map((eintrag) => (
+                <li>
+                  <a href={eintrag.href} aria-current={istAktiv(eintrag.href) ? 'page' : undefined}>
+                    {eintrag.titel}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="fuss">
+      <div class="container">
+        <p>
+          <strong>{verein.name}</strong><br />
+          {verein.kontakt.adresse.map((zeile) => <>{zeile}<br /></>)}
+        </p>
+        <p>
+          <a href={`mailto:${verein.kontakt.email}`}>{verein.kontakt.email}</a><br />
+          <a href={`tel:${verein.kontakt.telefon.replace(/\s/g, '')}`}>{verein.kontakt.telefon}</a>
+        </p>
+        <p class="leise">© {new Date().getFullYear()} {verein.name}</p>
+      </div>
+    </footer>
+  </body>
+</html>

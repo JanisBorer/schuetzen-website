@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-label="Platzhalterbild Zielscheibe">
+  <rect width="800" height="400" fill="#e6efe9"/>
+  <g transform="translate(400 200)">
+    <circle r="150" fill="#fff" stroke="#1f4e3d" stroke-width="4"/>
+    <circle r="110" fill="none" stroke="#1f4e3d" stroke-width="4"/>
+    <circle r="70" fill="#1f4e3d"/>
+    <circle r="35" fill="none" stroke="#fff" stroke-width="4"/>
+    <circle r="10" fill="#c8102e"/>
+  </g>
+  <text x="20" y="385" font-family="sans-serif" font-size="18" fill="#5c5f66">Platzhalterbild – durch eigenes Foto ersetzen</text>
+</svg>
