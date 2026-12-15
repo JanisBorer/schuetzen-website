@@ -1,0 +1,28 @@
+{
+  "id": 1,
+  "name": "Volksschiessen",
+  "datum": "2026-12-15",
+  "disziplin": "10",
+  "eintraege": [
+    {
+      "platz": 1,
+      "schuetzeId": 1,
+      "name": "Janis",
+      "jahrgang": 2009,
+      "anzahlUebungskehr": 0,
+      "punkte10er": [95, 93],
+      "punkte5er": [],
+      "resultat": 95
+    },
+    {
+      "platz": 2,
+      "schuetzeId": 2,
+      "name": "Noam",
+      "jahrgang": 2009,
+      "anzahlUebungskehr": 0,
+      "punkte10er": [80, 89],
+      "punkte5er": [],
+      "resultat": 89
+    }
+  ]
+}
