@@ -252,9 +252,20 @@ export function scheibenRangliste(eintraege: Ranglisteneintrag[], scheibe: Schei
   );
 }
 
-/** Platz eines Schützen in der Rangliste einer Scheibe, z.B. "2. / 7"; nicht geschossen → "–". */
-export function scheibenPlatzText(eintraege: Ranglisteneintrag[], schuetzeId: number, scheibe: Scheibe): string {
-  const liste = rangiereScheibe(eintraege, scheibe);
+/**
+ * Platz eines Schützen in der Rangliste einer Scheibe, z.B. "2. / 7"; nicht geschossen → "–".
+ * 10er-Scheibe: Lizenzierte und Nicht-Lizenzierte haben je eine eigene Rangliste.
+ */
+export function scheibenPlatzText(
+  eintraege: Ranglisteneintrag[],
+  schuetzeId: number,
+  scheibe: Scheibe,
+  lizenzierte: Set<number>,
+): string {
+  const lizenziert = lizenzierte.has(schuetzeId);
+  const teilnehmer =
+    scheibe === '10er' ? eintraege.filter((e) => lizenzierte.has(e.schuetzeId) === lizenziert) : eintraege;
+  const liste = rangiereScheibe(teilnehmer, scheibe);
   const eigener = liste.find((x) => x.eintrag.schuetzeId === schuetzeId);
   return eigener ? `${eigener.platz}. / ${liste.length}` : '–';
 }
@@ -292,6 +303,13 @@ export async function getAlleSchuetzen(): Promise<SchuetzeMitTeilnahmen[]> {
       ),
       gruppen: gruppen.filter((g) => g.data.mitglieder.some((m) => m.schuetzeId === schuetze.data.id)),
     }));
+}
+
+/** Ids aller lizenzierten Schützen (Feld "lizenziert" in der Schützen-Datei). */
+export async function getLizenzierteIds(): Promise<Set<number>> {
+  return new Set(
+    (await getCollection('schuetzen')).filter((s) => s.data.lizenziert === true).map((s) => s.data.id),
+  );
 }
 
 /** Slug der Schützen-Seite zu einer SchuetzeId. */
@@ -375,30 +393,6 @@ export function formatDatumLang(datum: Date | string): string {
 /** 2026-03-14 (für <time datetime>) */
 export function isoDatum(datum: Date | string): string {
   return typeof datum === 'string' ? datum : datum.toISOString().slice(0, 10);
-}
-
-type Preis = NonNullable<Ranglisteneintrag['preise']>[number];
-
-const preisNamen: Record<Preis, string> = {
-  goldkranz: 'Goldkranz',
-  silberkranz: 'Silberkranz',
-  bronzekranz: 'Bronzekranz',
-  karte12: '12-Fr.-Karte',
-  karte8: '8-Fr.-Karte',
-  karte4: '4-Fr.-Karte',
-};
-
-/**
- * Preise zusammengefasst in der Reihenfolge Gold … 4-Fr.-Karte:
- * ["karte4", "goldkranz", "goldkranz"] → "2× Goldkranz, 4-Fr.-Karte"; keine → "–"
- */
-export function formatPreise(preise: Ranglisteneintrag['preise']): string {
-  if (!preise || preise.length === 0) return '–';
-  return (Object.keys(preisNamen) as Preis[])
-    .map((p) => ({ name: preisNamen[p], anzahl: preise.filter((x) => x === p).length }))
-    .filter((x) => x.anzahl > 0)
-    .map((x) => (x.anzahl > 1 ? `${x.anzahl}× ${x.name}` : x.name))
-    .join(', ');
 }
 
 /** [90, 80, 88] → "90 · 80 · 88", leere Liste → "–" */

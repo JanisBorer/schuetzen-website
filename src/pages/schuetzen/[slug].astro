@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import {
   getAlleSchuetzen,
+  getLizenzierteIds,
   formatDatum,
   formatPunkte,
   isoDatum,
@@ -19,6 +20,7 @@ interface Props {
 }
 const { schuetze, teilnahmen, gruppen } = Astro.props.eintrag;
 const { name, jahrgang } = schuetze.data;
+const lizenzierte = await getLizenzierteIds();
 ---
 
 <Layout titel={name} beschreibung={`Resultate von ${name}`}>
@@ -77,9 +79,9 @@ const { name, jahrgang } = schuetze.data;
                   </td>
                   <td>{zelle(wettkampf.data.disziplin)}</td>
                   <td class="punkte">{zelle(formatPunkte(eintrag.punkte10er))}</td>
-                  <td class="zahl">{zelle(scheibenPlatzText(wettkampf.data.eintraege, eintrag.schuetzeId, '10er'))}</td>
+                  <td class="zahl">{zelle(scheibenPlatzText(wettkampf.data.eintraege, eintrag.schuetzeId, '10er', lizenzierte))}</td>
                   <td class="punkte">{zelle(formatPunkte(eintrag.punkte5er))}</td>
-                  <td class="zahl">{zelle(scheibenPlatzText(wettkampf.data.eintraege, eintrag.schuetzeId, '5er'))}</td>
+                  <td class="zahl">{zelle(scheibenPlatzText(wettkampf.data.eintraege, eintrag.schuetzeId, '5er', lizenzierte))}</td>
                 </tr>
               );
             })}

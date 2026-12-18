@@ -54,7 +54,7 @@ const schuetzen = defineCollection({
     id,
     name: text('name'),
     jahrgang,
-    /** Nur für die App (wird auf der Website nicht angezeigt); fehlt = nicht lizenziert. */
+    /** Lizenzierte haben auf der Wettkampfseite eine eigene 10er-Rangliste; fehlt = nicht lizenziert. */
     lizenziert: z.boolean({ error: 'Feld "lizenziert" muss true oder false sein.' }).optional(),
   }),
 });

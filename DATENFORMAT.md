@@ -103,8 +103,9 @@ verschwindet beim nächsten Veröffentlichen und die neue entsteht.
 | `jahrgang` | Zahl         | ja      | 4-stellig, 1900 bis aktuelles Jahr      |
 | `lizenziert` | Wahrheitswert | nein  | `true` = lizenziert; fehlt = nicht lizenziert |
 
-- `lizenziert` wird nur geschrieben, wenn der Schütze lizenziert ist. Die Website zeigt es
-  nicht an; es steht in der Datei, damit «Neusten Stand holen» es nicht verliert.
+- `lizenziert` wird nur geschrieben, wenn der Schütze lizenziert ist. Die Website führt
+  Lizenzierte auf der Wettkampfseite in einer eigenen Rangliste «Lizenziert» (10er-Scheibe);
+  in der normalen 10er-Rangliste fehlen sie.
 
 Weitere Felder sind nicht erlaubt.
 
@@ -199,6 +200,7 @@ Weitere Felder sind nicht erlaubt.
   Ein Schütze kann mehrere Preise haben, auch denselben mehrmals (z.B. an jedem Tag eines
   mehrtägigen Volksschiessens ein Kranz): `["goldkranz", "goldkranz", "karte4"]`.
   Reihenfolge = Erfassungsreihenfolge. Ohne Preis wird die ganze Zeile weggelassen.
+  Die Website zeigt die Preise **nicht** an (nur Name und Punkte).
   (Ältere Dateien mit einem einzelnen Feld `preis` liest die App beim Import noch ein.)
 - Die Reihenfolge der Werte in `punkte10er`/`punkte5er` ist die Erfassungsreihenfolge
   und bleibt erhalten.

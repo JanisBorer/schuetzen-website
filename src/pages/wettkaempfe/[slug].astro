@@ -4,11 +4,11 @@ import {
   getAlleWettkaempfe,
   getSchuetzenSlugs,
   getGruppenSlugs,
+  getLizenzierteIds,
   scheibenRangliste,
   sortiereGruppenrangliste,
   formatDatumLang,
   formatPunkte,
-  formatPreise,
   isoDatum,
   type Wettkampf,
 } from '../../lib/daten';
@@ -23,11 +23,33 @@ interface Props {
 }
 const { wettkampf } = Astro.props;
 const { name, datum, disziplin, eintraege, gruppenrangliste = [] } = wettkampf.data;
+const lizenzierte = await getLizenzierteIds();
+const istLizenziert = (e: { schuetzeId: number }) => lizenzierte.has(e.schuetzeId);
+const regel = 'Es zählt das beste Resultat (kein Durchschnitt). Bei Gleichstand gewinnt, wer mehr Resultate geschossen hat.';
+// Lizenzierte haben eine eigene Rangliste (10er-Scheibe) und fehlen in der normalen 10er-Rangliste.
 const ranglisten = [
-  { scheibe: '10er', titel: '10er-Scheibe', liste: scheibenRangliste(eintraege, '10er') },
-  { scheibe: '5er', titel: '5er-Scheibe', liste: scheibenRangliste(eintraege, '5er') },
-] as const;
-const mitPreisen = eintraege.some((e) => (e.preise?.length ?? 0) > 0);
+  {
+    wahl: '10er',
+    titel: '10er-Scheibe',
+    liste: scheibenRangliste(eintraege.filter((e) => !istLizenziert(e)), '10er'),
+    leer: 'Niemand ohne Lizenz hat auf die 10er-Scheibe geschossen.',
+    hinweis: `In dieser Rangliste steht, wer ohne Lizenz auf die 10er-Scheibe geschossen hat (Lizenzierte: siehe «Lizenziert»). ${regel}`,
+  },
+  {
+    wahl: '5er',
+    titel: '5er-Scheibe',
+    liste: scheibenRangliste(eintraege, '5er'),
+    leer: 'Niemand hat auf die 5er-Scheibe geschossen.',
+    hinweis: `In dieser Rangliste steht, wer auf die 5er-Scheibe geschossen hat. ${regel}`,
+  },
+  {
+    wahl: 'lizenziert',
+    titel: 'Lizenziert',
+    liste: scheibenRangliste(eintraege.filter(istLizenziert), '10er'),
+    leer: 'Bei diesem Wettkampf hat niemand mit Lizenz auf die 10er-Scheibe geschossen.',
+    hinweis: `In dieser Rangliste stehen die lizenzierten Schützen mit ihren Resultaten auf der 10er-Scheibe. ${regel}`,
+  },
+];
 const gruppen = sortiereGruppenrangliste(gruppenrangliste);
 const schuetzenSlugs = await getSchuetzenSlugs();
 const gruppenSlugs = await getGruppenSlugs();
@@ -63,23 +85,27 @@ const gruppenSlugs = await getGruppenSlugs();
       <div class="ranglisten" id="gruppen">
         <input type="radio" name="rangliste" id="rangliste-wahl-10er" class="umschalter" checked />
         <input type="radio" name="rangliste" id="rangliste-wahl-5er" class="umschalter" />
-        {gruppen.length > 0 && <input type="radio" name="rangliste" id="rangliste-wahl-gruppen" class="umschalter" />}
+        <input type="radio" name="rangliste" id="rangliste-wahl-gruppen" class="umschalter" />
+        <input type="radio" name="rangliste" id="rangliste-wahl-lizenziert" class="umschalter" />
         <div class="umschalt-knoepfe">
-          {ranglisten.map((r) => (
-            <label for={`rangliste-wahl-${r.scheibe}`}>
+          {ranglisten.slice(0, 2).map((r) => (
+            <label for={`rangliste-wahl-${r.wahl}`}>
               {r.titel} <span class="leise">({r.liste.length})</span>
             </label>
           ))}
-          {gruppen.length > 0 && (
-            <label for="rangliste-wahl-gruppen">
-              Gruppen <span class="leise">({gruppen.length})</span>
+          <label for="rangliste-wahl-gruppen">
+            Gruppenrangliste <span class="leise">({gruppen.length})</span>
+          </label>
+          {ranglisten.slice(2).map((r) => (
+            <label for={`rangliste-wahl-${r.wahl}`}>
+              {r.titel} <span class="leise">({r.liste.length})</span>
             </label>
-          )}
+          ))}
         </div>
 
         {ranglisten.map((r) => (
-          <div class={`rangliste rangliste-${r.scheibe}`}>
-            {r.liste.length === 0 && <p class="leise">Niemand hat auf die {r.titel} geschossen.</p>}
+          <div class={`rangliste rangliste-${r.wahl}`}>
+            {r.liste.length === 0 && <p class="leise">{r.leer}</p>}
             {r.liste.length > 0 && (
               <div class="tabelle-scroll">
                 <table>
@@ -90,7 +116,6 @@ const gruppenSlugs = await getGruppenSlugs();
                       <th scope="col" class="zahl">Jahrgang</th>
                       <th scope="col">Resultate</th>
                       <th scope="col" class="zahl">Bestes</th>
-                      {mitPreisen && <th scope="col">Preise</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -103,22 +128,19 @@ const gruppenSlugs = await getGruppenSlugs();
                         <td class="zahl">{e.jahrgang}</td>
                         <td class="punkte">{formatPunkte(werte)}</td>
                         <td class="zahl resultat">{bestwert}</td>
-                        {mitPreisen && <td>{formatPreise(e.preise)}</td>}
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             )}
-            <p class="leise">
-              In dieser Rangliste steht, wer auf die {r.titel} geschossen hat. Es zählt das beste Resultat (kein
-              Durchschnitt). Bei Gleichstand gewinnt, wer mehr Resultate geschossen hat.
-            </p>
+            <p class="leise">{r.hinweis}</p>
           </div>
         ))}
 
-        {gruppen.length > 0 && (
-          <div class="rangliste rangliste-gruppen">
+        <div class="rangliste rangliste-gruppen">
+          {gruppen.length === 0 && <p class="leise">An diesem Wettkampf haben keine Gruppen teilgenommen.</p>}
+          {gruppen.length > 0 && (
             <div class="tabelle-scroll">
               <table>
                 <thead>
@@ -157,13 +179,13 @@ const gruppenSlugs = await getGruppenSlugs();
                 </tbody>
               </table>
             </div>
-            <p class="leise">
-              Für Gruppen zählt nur die 10er-Scheibe: Total = Summe der besten 10er-Resultate aller Mitglieder. Ist
-              ein Schütze in mehreren Gruppen, zählt pro Gruppe die dafür gewählte Serie. Bei Gleichstand entscheidet
-              das höchste Einzelresultat, dann das zweithöchste usw.
-            </p>
-          </div>
-        )}
+          )}
+          <p class="leise">
+            Für Gruppen zählt nur die 10er-Scheibe: Total = Summe der besten 10er-Resultate aller Mitglieder. Ist ein
+            Schütze in mehreren Gruppen, zählt pro Gruppe die dafür gewählte Serie. Bei Gleichstand entscheidet das
+            höchste Einzelresultat, dann das zweithöchste usw.
+          </p>
+        </div>
       </div>
     )
   }
