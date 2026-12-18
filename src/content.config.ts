@@ -8,7 +8,8 @@ import { z } from 'astro/zod';
  * `npm run build` mit einer Fehlermeldung ab, die Datei und Feld nennt.
  *
  * Zusätzliche Prüfungen über mehrere Dateien hinweg (z.B. "gibt es diesen
- * Schützen?" oder "stimmt der Platz?") stehen in src/lib/daten.ts.
+ * Schützen?", "stimmt der Platz?" oder "stimmt das Gruppen-Total?") stehen
+ * in src/lib/daten.ts.
  */
 
 /** Dateiname ohne Endung = Slug = Adresse der Seite (siehe DATENFORMAT.md, Abschnitt 3). */
@@ -56,6 +57,29 @@ const schuetzen = defineCollection({
   }),
 });
 
+const firma = z.string({ error: 'Feld "firma" fehlt oder ist kein Text (leer: "").' });
+
+const gruppen = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/gruppen', generateId: slugAusDateiname }),
+  schema: z.strictObject({
+    id,
+    name: text('name'),
+    /** Darf leer sein (""). */
+    firma,
+    mitglieder: z
+      .array(
+        z.strictObject({
+          schuetzeId: id,
+          name: text('name'),
+          jahrgang,
+        }),
+        { error: 'Feld "mitglieder" fehlt oder ist keine Liste.' },
+      )
+      .min(1, 'Eine Gruppe muss mindestens einen Schützen enthalten.')
+      .max(5, 'Eine Gruppe darf höchstens 5 Schützen haben.'),
+  }),
+});
+
 const wettkaempfe = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/wettkaempfe', generateId: slugAusDateiname }),
   schema: z.strictObject({
@@ -79,6 +103,36 @@ const wettkaempfe = defineCollection({
       }),
       { error: 'Feld "eintraege" fehlt oder ist keine Liste (leere Liste: []).' },
     ),
+    /** Nur vorhanden, wenn Gruppen am Wettkampf teilnehmen (DATENFORMAT.md, Abschnitt 5). */
+    gruppenrangliste: z
+      .array(
+        z.strictObject({
+          platz: z.number({ error: 'Feld "platz" fehlt.' }).int().positive(),
+          gruppeId: id,
+          name: text('name'),
+          firma,
+          schuetzen: z.array(
+            z.strictObject({
+              schuetzeId: id,
+              name: text('name'),
+              jahrgang,
+              bestwert10er: z
+                .number({ error: 'Feld "bestwert10er" fehlt oder ist keine Zahl.' })
+                .int('Feld "bestwert10er" muss eine ganze Zahl sein.')
+                .min(0, 'Feld "bestwert10er" darf nicht negativ sein.'),
+              punkte10erIndex: z
+                .number({ error: 'Feld "punkte10erIndex" ist keine Zahl.' })
+                .int('Feld "punkte10erIndex" muss eine ganze Zahl sein.')
+                .min(0, 'Feld "punkte10erIndex" darf nicht negativ sein.')
+                .optional(),
+            }),
+            { error: 'Feld "schuetzen" fehlt oder ist keine Liste.' },
+          ),
+          total: z.number({ error: 'Feld "total" fehlt.' }).int().min(0),
+        }),
+        { error: 'Feld "gruppenrangliste" ist keine Liste.' },
+      )
+      .optional(),
   }),
 });
 
@@ -109,4 +163,4 @@ const seiten = defineCollection({
   }),
 });
 
-export const collections = { schuetzen, wettkaempfe, news, seiten };
+export const collections = { schuetzen, gruppen, wettkaempfe, news, seiten };

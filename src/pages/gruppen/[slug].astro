@@ -1,0 +1,91 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getAlleGruppen, getSchuetzenSlugs, formatDatum, isoDatum, type GruppeMitTeilnahmen } from '../../lib/daten';
+
+export async function getStaticPaths() {
+  const gruppen = await getAlleGruppen();
+  return gruppen.map((eintrag) => ({ params: { slug: eintrag.gruppe.id }, props: { eintrag } }));
+}
+
+interface Props {
+  eintrag: GruppeMitTeilnahmen;
+}
+const { gruppe, teilnahmen } = Astro.props.eintrag;
+const { name, firma, mitglieder } = gruppe.data;
+const schuetzenSlugs = await getSchuetzenSlugs();
+---
+
+<Layout titel={name} beschreibung={`Gruppe ${name}${firma ? ` (${firma})` : ''}`}>
+  <p class="leise" style="margin-top: 1.5rem"><a href="/gruppen">← Alle Gruppen</a></p>
+  <h1>{name}</h1>
+
+  <dl class="steckbrief">
+    {
+      firma && (
+        <>
+          <dt>Firma</dt>
+          <dd>{firma}</dd>
+        </>
+      )
+    }
+    <dt>Mitglieder</dt>
+    <dd>{mitglieder.length}</dd>
+    <dt>Wettkämpfe</dt>
+    <dd>{teilnahmen.length}</dd>
+  </dl>
+
+  <h2>Mitglieder</h2>
+  <ul>
+    {
+      mitglieder.map((m) => (
+        <li>
+          <a href={`/schuetzen/${schuetzenSlugs.get(m.schuetzeId)}`}>{m.name}</a>
+          <span class="leise">({m.jahrgang})</span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2>Resultate</h2>
+  {teilnahmen.length === 0 && <p class="leise">Noch keine Wettkämpfe.</p>}
+  {
+    teilnahmen.length > 0 && (
+      <div class="tabelle-scroll">
+        <table class="klickbar">
+          <thead>
+            <tr>
+              <th scope="col">Datum</th>
+              <th scope="col">Wettkampf</th>
+              <th scope="col">Disziplin</th>
+              <th scope="col" class="zahl">Platz</th>
+              <th scope="col" class="zahl">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {teilnahmen.map(({ wettkampf, eintrag }) => {
+              const href = `/wettkaempfe/${wettkampf.id}#gruppen`;
+              const zelle = (inhalt: string | number) => (
+                <a href={href} tabindex="-1" aria-hidden="true">{inhalt}</a>
+              );
+              return (
+                <tr>
+                  <td>
+                    <a href={href} tabindex="-1" aria-hidden="true">
+                      <time datetime={isoDatum(wettkampf.data.datum)}>{formatDatum(wettkampf.data.datum)}</time>
+                    </a>
+                  </td>
+                  <td>
+                    <a href={href} class="haupt">{wettkampf.data.name}</a>
+                  </td>
+                  <td>{zelle(wettkampf.data.disziplin)}</td>
+                  <td class="zahl">{zelle(`${eintrag.platz}. / ${wettkampf.data.gruppenrangliste?.length ?? 0}`)}</td>
+                  <td class="zahl resultat">{zelle(eintrag.total)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</Layout>

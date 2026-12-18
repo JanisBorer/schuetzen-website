@@ -1,0 +1,50 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getAlleGruppen } from '../../lib/daten';
+
+const gruppen = await getAlleGruppen();
+---
+
+<Layout titel="Gruppen">
+  <h1>Gruppen</h1>
+  <p class="leise">Klicke auf eine Gruppe, um Mitglieder und Resultate zu sehen.</p>
+
+  {gruppen.length === 0 && <p class="leise">Noch keine Gruppen erfasst.</p>}
+  {
+    gruppen.length > 0 && (
+      <div class="tabelle-scroll">
+        <table class="klickbar">
+          <thead>
+            <tr>
+              <th scope="col">Gruppe</th>
+              <th scope="col">Firma</th>
+              <th scope="col" class="zahl">Mitglieder</th>
+              <th scope="col" class="zahl">Wettkämpfe</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gruppen.map(({ gruppe, teilnahmen }) => {
+              const href = `/gruppen/${gruppe.id}`;
+              return (
+                <tr>
+                  <td>
+                    <a href={href} class="haupt">{gruppe.data.name}</a>
+                  </td>
+                  <td>
+                    <a href={href} tabindex="-1" aria-hidden="true">{gruppe.data.firma || '–'}</a>
+                  </td>
+                  <td class="zahl">
+                    <a href={href} tabindex="-1" aria-hidden="true">{gruppe.data.mitglieder.length}</a>
+                  </td>
+                  <td class="zahl">
+                    <a href={href} tabindex="-1" aria-hidden="true">{teilnahmen.length}</a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    )
+  }
+</Layout>

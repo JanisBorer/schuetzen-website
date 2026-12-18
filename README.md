@@ -8,6 +8,7 @@ Keine Datenbank, kein Login, kein Server – nur Dateien.
 | Was                              | Wo                                   | Wer pflegt es?                         |
 | -------------------------------- | ------------------------------------ | -------------------------------------- |
 | Schützen                         | `src/content/schuetzen/*.json`       | die **WPF-App** («Website veröffentlichen») |
+| Gruppen                          | `src/content/gruppen/*.json`         | die **WPF-App**                        |
 | Wettkämpfe mit Ranglisten        | `src/content/wettkaempfe/*.json`     | die **WPF-App**                        |
 | News                             | `src/content/news/*.md`              | die **WPF-App**                        |
 | News-Bilder                      | `public/bilder/news/`                | die **WPF-App**                        |
@@ -17,7 +18,7 @@ Keine Datenbank, kein Login, kein Server – nur Dateien.
 
 Das genaue Format der Dateien steht in **[DATENFORMAT.md](DATENFORMAT.md)**.
 
-> ⚠️ Dateien in `schuetzen/`, `wettkaempfe/`, `news/` und `public/bilder/news/` **nicht von Hand
+> ⚠️ Dateien in `schuetzen/`, `gruppen/`, `wettkaempfe/`, `news/` und `public/bilder/news/` **nicht von Hand
 > ändern**: Die App überschreibt bzw. löscht sie beim nächsten Veröffentlichen. Änderungen
 > immer in der App machen.
 
@@ -64,9 +65,11 @@ Mit `npm run preview` kannst du das fertige Ergebnis anschauen.
 | `/news`                  | alle News, neueste zuerst                                           |
 | `/news/<slug>`           | ein News-Beitrag                                                    |
 | `/wettkaempfe`           | Tabelle aller Wettkämpfe, ganze Zeile klickbar                      |
-| `/wettkaempfe/<slug>`    | Rangliste mit allen Einzelwerten und dem massgebenden Resultat      |
+| `/wettkaempfe/<slug>`    | Rangliste mit allen Einzelwerten und dem massgebenden Resultat, ggf. Gruppenrangliste |
 | `/schuetzen`             | alle Schützen alphabetisch mit Anzahl Wettkämpfe                    |
 | `/schuetzen/<slug>`      | ein Schütze mit allen Wettkämpfen, Plätzen und Resultaten           |
+| `/gruppen`               | alle Gruppen alphabetisch mit Firma, Anzahl Mitglieder und Wettkämpfe |
+| `/gruppen/<slug>`        | eine Gruppe mit Mitgliedern und allen Gruppen-Resultaten            |
 | `/verein`                | Kontakt, Trainingszeiten, Adresse (aus `src/content/seiten/verein.md`) |
 
 ---
@@ -184,12 +187,13 @@ src/
 ├─ content.config.ts      Regeln (Schema) für alle Dateien – siehe DATENFORMAT.md
 ├─ content/
 │  ├─ schuetzen/          ← von der App erzeugt
+│  ├─ gruppen/            ← von der App erzeugt
 │  ├─ wettkaempfe/        ← von der App erzeugt
 │  ├─ news/               ← von der App erzeugt
 │  └─ seiten/verein.md    ← von Hand
 ├─ lib/
 │  ├─ daten.ts            einzige Datenquelle für alle Seiten + Prüfungen
-│  └─ rangierung.ts       Rangierungsregel (identisch zur App)
+│  └─ rangierung.ts       Rangierungsregel inkl. Gruppen (identisch zur App)
 ├─ layouts/Layout.astro   Navigation + Footer
 ├─ components/            News-Liste, Wettkampf-Tabelle
 ├─ pages/                 die einzelnen Seiten (= Adressen)

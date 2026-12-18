@@ -9,12 +9,14 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
-import { rangiere } from './rangierung';
+import { gruppenSchuetzenWert, rangiere, rangiereGruppen } from './rangierung';
 
 export type News = CollectionEntry<'news'>;
 export type Wettkampf = CollectionEntry<'wettkaempfe'>;
 export type Schuetze = CollectionEntry<'schuetzen'>;
+export type Gruppe = CollectionEntry<'gruppen'>;
 export type Ranglisteneintrag = Wettkampf['data']['eintraege'][number];
+export type Gruppenranglisteneintrag = NonNullable<Wettkampf['data']['gruppenrangliste']>[number];
 
 const vergleicheText = (a: string, b: string) => a.localeCompare(b, 'de-CH');
 
@@ -42,6 +44,94 @@ function pruefeEindeutigeIds(typ: string, eintraege: { id: string; data: { id: n
   }
 }
 
+type SchuetzenKopie = { schuetzeId: number; name: string; jahrgang: number };
+
+/** Prüft die (optionale) Gruppenrangliste eines Wettkampfs nach DATENFORMAT.md, Abschnitte 5 und 7b. */
+function pruefeGruppenrangliste(
+  w: Wettkampf,
+  ort: string,
+  gruppeNachId: Map<number, Gruppe>,
+  pruefeSchuetzenKopie: (wer: string, k: SchuetzenKopie) => void,
+  fehler: string[],
+) {
+  const liste = w.data.gruppenrangliste;
+  if (liste === undefined) return;
+  if (liste.length === 0) {
+    fehler.push(`${ort}: "gruppenrangliste" ist leer – ohne Gruppen muss das Feld weggelassen werden.`);
+    return;
+  }
+
+  const punkte10erNachSchuetze = new Map(w.data.eintraege.map((e) => [e.schuetzeId, e.punkte10er]));
+
+  // In wie vielen Gruppen dieses Wettkampfs ist ein Schütze? (laut Gruppen-Dateien, wie die App)
+  const gruppenAnzahl = new Map<number, number>();
+  for (const eintrag of liste) {
+    for (const m of gruppeNachId.get(eintrag.gruppeId)?.data.mitglieder ?? [])
+      gruppenAnzahl.set(m.schuetzeId, (gruppenAnzahl.get(m.schuetzeId) ?? 0) + 1);
+  }
+
+  const gesehen = new Set<number>();
+  const gewaehlteSerien = new Map<string, string>(); // "schuetzeId:index" → Gruppenname
+  const sollWerte: number[][] = [];
+
+  liste.forEach((eintrag, i) => {
+    const wo = `${ort}, Gruppe ${i + 1} (${eintrag.name})`;
+    if (gesehen.has(eintrag.gruppeId)) fehler.push(`${wo}: Gruppe ${eintrag.gruppeId} kommt mehrfach vor.`);
+    gesehen.add(eintrag.gruppeId);
+
+    const g = gruppeNachId.get(eintrag.gruppeId);
+    if (!g) {
+      fehler.push(`${wo}: Es gibt keine Gruppen-Datei mit id ${eintrag.gruppeId}.`);
+    } else {
+      if (g.data.name !== eintrag.name || g.data.firma !== eintrag.firma)
+        fehler.push(
+          `${wo}: Name/Firma "${eintrag.name}, ${eintrag.firma}" passt nicht zur Gruppen-Datei ` +
+            `"${g.id}.json" ("${g.data.name}, ${g.data.firma}").`,
+        );
+      const soll = g.data.mitglieder.map((m) => m.schuetzeId).join(', ');
+      const ist = eintrag.schuetzen.map((s) => s.schuetzeId).join(', ');
+      if (soll !== ist)
+        fehler.push(`${wo}: Die Schützen [${ist}] passen nicht zu den Mitgliedern der Gruppen-Datei [${soll}].`);
+    }
+
+    const werte = eintrag.schuetzen.map((s) => {
+      const wer = `${wo}, Schütze ${s.name}`;
+      pruefeSchuetzenKopie(wer, s);
+      const anzahl = gruppenAnzahl.get(s.schuetzeId) ?? 0;
+      const p10 = punkte10erNachSchuetze.get(s.schuetzeId) ?? [];
+
+      if (s.punkte10erIndex !== undefined) {
+        if (anzahl <= 1)
+          fehler.push(`${wer}: "punkte10erIndex" ist nur erlaubt, wenn der Schütze in mehreren Gruppen dieses Wettkampfs ist.`);
+        else if (s.punkte10erIndex >= p10.length)
+          fehler.push(`${wer}: "punkte10erIndex" ${s.punkte10erIndex} gibt es nicht (${p10.length} Werte auf der 10er-Scheibe).`);
+        else {
+          const schluessel = `${s.schuetzeId}:${s.punkte10erIndex}`;
+          const vorher = gewaehlteSerien.get(schluessel);
+          if (vorher)
+            fehler.push(`${wer}: Dieselbe 10er-Serie ist schon für die Gruppe "${vorher}" gewählt.`);
+          else gewaehlteSerien.set(schluessel, eintrag.name);
+        }
+      }
+
+      const { wert } = gruppenSchuetzenWert(p10, anzahl, s.punkte10erIndex);
+      if (s.bestwert10er !== wert)
+        fehler.push(`${wer}: "bestwert10er" ist ${s.bestwert10er}, nach der Gruppenrangierung aber ${wert}.`);
+      return wert;
+    });
+    sollWerte.push(werte);
+  });
+
+  rangiereGruppen(sollWerte).forEach((soll, i) => {
+    const eintrag = liste[i];
+    const wo = `${ort}, Gruppe ${i + 1} (${eintrag.name})`;
+    if (eintrag.total !== soll.total)
+      fehler.push(`${wo}: "total" ist ${eintrag.total}, nach der Gruppenrangierung aber ${soll.total}.`);
+    if (eintrag.platz !== soll.platz)
+      fehler.push(`${wo}: "platz" ist ${eintrag.platz}, nach der Gruppenrangierung aber ${soll.platz}.`);
+  });
+}
+
 let geprueft: Promise<void> | undefined;
 
 /** Prüft alle Dateien einmal pro Build. */
@@ -49,14 +139,40 @@ function pruefeAlles(): Promise<void> {
   geprueft ??= (async () => {
     const fehler: string[] = [];
     const schuetzen = await getCollection('schuetzen');
+    const gruppen = await getCollection('gruppen');
     const wettkaempfe = await getCollection('wettkaempfe');
     const news = await getCollection('news');
 
     pruefeEindeutigeIds('Schützen', schuetzen, fehler);
+    pruefeEindeutigeIds('Gruppen', gruppen, fehler);
     pruefeEindeutigeIds('Wettkämpfe', wettkaempfe, fehler);
     pruefeEindeutigeIds('News', news, fehler);
 
     const schuetzeNachId = new Map(schuetzen.map((s) => [s.data.id, s]));
+    const gruppeNachId = new Map(gruppen.map((g) => [g.data.id, g]));
+
+    /** Gibt es den Schützen und stimmen die kopierten Angaben Name/Jahrgang? */
+    const pruefeSchuetzenKopie = (wer: string, k: { schuetzeId: number; name: string; jahrgang: number }) => {
+      const s = schuetzeNachId.get(k.schuetzeId);
+      if (!s) {
+        fehler.push(`${wer}: Es gibt keine Schützen-Datei mit id ${k.schuetzeId}.`);
+      } else if (s.data.name !== k.name || s.data.jahrgang !== k.jahrgang) {
+        fehler.push(
+          `${wer}: Name/Jahrgang "${k.name}, ${k.jahrgang}" passt nicht zur Schützen-Datei ` +
+            `"${s.id}.json" ("${s.data.name}, ${s.data.jahrgang}").`,
+        );
+      }
+    };
+
+    for (const g of gruppen) {
+      const ids = new Set<number>();
+      g.data.mitglieder.forEach((m, i) => {
+        const wer = `Gruppe "${g.id}.json", Mitglied ${i + 1} (${m.name})`;
+        if (ids.has(m.schuetzeId)) fehler.push(`${wer}: Schütze ${m.schuetzeId} kommt mehrfach vor.`);
+        ids.add(m.schuetzeId);
+        pruefeSchuetzenKopie(wer, m);
+      });
+    }
 
     for (const w of wettkaempfe) {
       const ort = `Wettkampf "${w.id}.json"`;
@@ -67,16 +183,7 @@ function pruefeAlles(): Promise<void> {
         const wer = `${ort}, Eintrag ${i + 1} (${e.name})`;
         if (ids.has(e.schuetzeId)) fehler.push(`${wer}: Schütze ${e.schuetzeId} kommt mehrfach vor.`);
         ids.add(e.schuetzeId);
-
-        const s = schuetzeNachId.get(e.schuetzeId);
-        if (!s) {
-          fehler.push(`${wer}: Es gibt keine Schützen-Datei mit id ${e.schuetzeId}.`);
-        } else if (s.data.name !== e.name || s.data.jahrgang !== e.jahrgang) {
-          fehler.push(
-            `${wer}: Name/Jahrgang "${e.name}, ${e.jahrgang}" passt nicht zur Schützen-Datei ` +
-              `"${s.id}.json" ("${s.data.name}, ${s.data.jahrgang}").`,
-          );
-        }
+        pruefeSchuetzenKopie(wer, e);
 
         const soll = rangierung[i];
         if (e.resultat !== soll.resultat)
@@ -84,6 +191,8 @@ function pruefeAlles(): Promise<void> {
         if (e.platz !== soll.platz)
           fehler.push(`${wer}: "platz" ist ${e.platz}, nach der Rangierungsregel aber ${soll.platz}.`);
       });
+
+      pruefeGruppenrangliste(w, ort, gruppeNachId, pruefeSchuetzenKopie, fehler);
     }
 
     for (const n of news) {
@@ -141,13 +250,16 @@ export function sortiereRangliste(eintraege: Ranglisteneintrag[]): Ranglistenein
 export interface SchuetzeMitTeilnahmen {
   schuetze: Schuetze;
   teilnahmen: { wettkampf: Wettkampf; eintrag: Ranglisteneintrag }[];
+  /** Gruppen, in denen der Schütze Mitglied ist (alphabetisch). */
+  gruppen: Gruppe[];
 }
 
-/** Alle Schützen alphabetisch, je mit ihren Wettkämpfen (neueste zuerst). */
+/** Alle Schützen alphabetisch, je mit ihren Wettkämpfen (neueste zuerst) und Gruppen. */
 export async function getAlleSchuetzen(): Promise<SchuetzeMitTeilnahmen[]> {
   await pruefeAlles();
   const schuetzen = await getCollection('schuetzen');
   const wettkaempfe = await getAlleWettkaempfe();
+  const gruppen = await getGruppenAlphabetisch();
   return schuetzen
     .sort((a, b) => vergleicheText(a.data.name, b.data.name) || a.data.jahrgang - b.data.jahrgang)
     .map((schuetze) => ({
@@ -157,12 +269,52 @@ export async function getAlleSchuetzen(): Promise<SchuetzeMitTeilnahmen[]> {
           .filter((e) => e.schuetzeId === schuetze.data.id)
           .map((eintrag) => ({ wettkampf, eintrag })),
       ),
+      gruppen: gruppen.filter((g) => g.data.mitglieder.some((m) => m.schuetzeId === schuetze.data.id)),
     }));
 }
 
 /** Slug der Schützen-Seite zu einer SchuetzeId. */
 export async function getSchuetzenSlugs(): Promise<Map<number, string>> {
   return new Map((await getCollection('schuetzen')).map((s) => [s.data.id, s.id]));
+}
+
+// ---------------------------------------------------------------------------
+// Gruppen
+// ---------------------------------------------------------------------------
+
+export interface GruppeMitTeilnahmen {
+  gruppe: Gruppe;
+  teilnahmen: { wettkampf: Wettkampf; eintrag: Gruppenranglisteneintrag }[];
+}
+
+async function getGruppenAlphabetisch(): Promise<Gruppe[]> {
+  return (await getCollection('gruppen')).sort(
+    (a, b) => vergleicheText(a.data.name, b.data.name) || a.data.id - b.data.id,
+  );
+}
+
+/** Alle Gruppen alphabetisch, je mit ihren Wettkämpfen (neueste zuerst). */
+export async function getAlleGruppen(): Promise<GruppeMitTeilnahmen[]> {
+  await pruefeAlles();
+  const wettkaempfe = await getAlleWettkaempfe();
+  return (await getGruppenAlphabetisch()).map((gruppe) => ({
+    gruppe,
+    teilnahmen: wettkaempfe.flatMap((wettkampf) =>
+      (wettkampf.data.gruppenrangliste ?? [])
+        .filter((e) => e.gruppeId === gruppe.data.id)
+        .map((eintrag) => ({ wettkampf, eintrag })),
+    ),
+  }));
+}
+
+/** Slug der Gruppen-Seite zu einer GruppeId. */
+export async function getGruppenSlugs(): Promise<Map<number, string>> {
+  return new Map((await getCollection('gruppen')).map((g) => [g.data.id, g.id]));
+}
+
+/** Gruppenrangliste sortiert nach Platz, bei gleichem Platz nach Name. */
+export function sortiereGruppenrangliste(eintraege: Gruppenranglisteneintrag[]): Gruppenranglisteneintrag[] {
+  return [...eintraege].sort((a, b) => a.platz - b.platz || vergleicheText(a.name, b.name));
 }
 
 // ---------------------------------------------------------------------------

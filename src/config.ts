@@ -24,5 +24,6 @@ export const navigation = [
   { titel: 'News', href: '/news' },
   { titel: 'Wettkämpfe', href: '/wettkaempfe' },
   { titel: 'Schützen', href: '/schuetzen' },
+  { titel: 'Gruppen', href: '/gruppen' },
   { titel: 'Verein', href: '/verein' },
 ];

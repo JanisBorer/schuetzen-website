@@ -196,6 +196,10 @@ td.zahl, th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Ranglisten: Einzelwerte und massgebendes Resultat */
 td.punkte { font-variant-numeric: tabular-nums; color: var(--farbe-text-leise); }
+/* Gruppenrangliste: Mitglieder mit ihrem zählenden 10er-Resultat */
+.gruppen-schuetzen { list-style: none; margin: 0; padding: 0; }
+.gruppen-schuetzen .punkte { font-variant-numeric: tabular-nums; color: var(--farbe-text-leise); }
+
 td.resultat {
   font-weight: 700;
   color: var(--farbe-akzent);

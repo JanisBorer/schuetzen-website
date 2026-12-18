@@ -10,7 +10,7 @@ export async function getStaticPaths() {
 interface Props {
   eintrag: SchuetzeMitTeilnahmen;
 }
-const { schuetze, teilnahmen } = Astro.props.eintrag;
+const { schuetze, teilnahmen, gruppen } = Astro.props.eintrag;
 const { name, jahrgang } = schuetze.data;
 ---
 
@@ -23,6 +23,16 @@ const { name, jahrgang } = schuetze.data;
     <dd>{jahrgang}</dd>
     <dt>Wettkämpfe</dt>
     <dd>{teilnahmen.length}</dd>
+    {
+      gruppen.length > 0 && (
+        <>
+          <dt>{gruppen.length === 1 ? 'Gruppe' : 'Gruppen'}</dt>
+          <dd>
+            {gruppen.map((g, i) => <>{i > 0 && ', '}<a href={`/gruppen/${g.id}`}>{g.data.name}</a></>)}
+          </dd>
+        </>
+      )
+    }
   </dl>
 
   <h2>Resultate</h2>

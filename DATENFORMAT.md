@@ -14,18 +14,20 @@ Die WPF-App erzeugt beim «Veröffentlichen» aus der SQLite-Datenbank **alle** 
 Dateien neu. Pfade sind relativ zum Wurzelordner der Website (dort, wo `package.json` liegt)
 und verwenden immer `/` als Trennzeichen.
 
-| Inhalt     | Ordner                     | Dateiname                        | Format                    |
-| ---------- | -------------------------- | -------------------------------- | ------------------------- |
-| Schützen   | `src/content/schuetzen/`   | `<slug>.json`                    | JSON                      |
-| Wettkämpfe | `src/content/wettkaempfe/` | `<slug>.json`                    | JSON                      |
-| News       | `src/content/news/`        | `<slug>.md`                      | Markdown mit Frontmatter  |
-| News-Bilder| `public/bilder/news/`      | `<news-slug>.<endung>`           | Bilddatei (unverändert)   |
+| Inhalt      | Ordner                     | Dateiname                        | Format                    |
+| ----------- | -------------------------- | -------------------------------- | ------------------------- |
+| Schützen    | `src/content/schuetzen/`   | `<slug>.json`                    | JSON                      |
+| Gruppen     | `src/content/gruppen/`     | `<slug>.json`                    | JSON                      |
+| Wettkämpfe  | `src/content/wettkaempfe/` | `<slug>.json`                    | JSON                      |
+| News        | `src/content/news/`        | `<slug>.md`                      | Markdown mit Frontmatter  |
+| News-Bilder | `public/bilder/news/`      | `<news-slug>.<endung>`           | Bilddatei (unverändert)   |
 
 ### Verwaltete Bereiche
 
-Die App ist für genau diese vier Bereiche zuständig:
+Die App ist für genau diese fünf Bereiche zuständig:
 
 - `src/content/schuetzen/*.json`
+- `src/content/gruppen/*.json`
 - `src/content/wettkaempfe/*.json`
 - `src/content/news/*.md`
 - `public/bilder/news/*` (alle Dateien, keine Unterordner)
@@ -75,6 +77,7 @@ Aus einem Text wird so ein Slug:
 | Typ        | Ausgangstext                 | Beispiel                                      |
 | ---------- | ---------------------------- | --------------------------------------------- |
 | Schütze    | `Name` + ` ` + `Jahrgang`    | `René D'Alessandro 1985` → `rene-d-alessandro-1985` |
+| Gruppe     | `Name`                       | `Die Geschwister` → `die-geschwister`         |
 | Wettkampf  | `Datum` + ` ` + `Name`       | `2026-06-13 Eidgenössisches Feldschiessen` → `2026-06-13-eidgenoessisches-feldschiessen` |
 | News       | `Datum` + ` ` + `Titel`      | `2026-11-28 Einladung zur GV` → `2026-11-28-einladung-zur-gv` |
 
@@ -113,15 +116,60 @@ Weitere Felder sind nicht erlaubt.
 
 ---
 
+## 4b. Gruppe: `src/content/gruppen/<slug>.json`
+
+| Feld         | Typ   | Pflicht | Regeln                             |
+| ------------ | ----- | ------- | ---------------------------------- |
+| `id`         | Zahl  | ja      | positiv, eindeutig, unveränderlich |
+| `name`       | Text  | ja      | nicht leer                         |
+| `firma`      | Text  | ja      | darf leer sein (`""`)              |
+| `mitglieder` | Liste | ja      | 1 bis 5 Schützen                   |
+
+### Gruppen-Mitglied (Element von `mitglieder`)
+
+| Feld         | Typ  | Pflicht | Regeln                                             |
+| ------------ | ---- | ------- | -------------------------------------------------- |
+| `schuetzeId` | Zahl | ja      | Id einer vorhandenen Schützen-Datei                |
+| `name`       | Text | ja      | Kopie aus der Schützen-Datei (muss übereinstimmen) |
+| `jahrgang`   | Zahl | ja      | Kopie aus der Schützen-Datei (muss übereinstimmen) |
+
+- Jeder Schütze kommt pro Gruppe **höchstens einmal** vor.
+- Die Reihenfolge der Mitglieder bleibt erhalten.
+
+**Beispiel** `src/content/gruppen/die-geschwister.json`:
+
+```json
+{
+  "id": 1,
+  "name": "Die Geschwister",
+  "firma": "Dreier Fabian Service und Montagen",
+  "mitglieder": [
+    {
+      "schuetzeId": 2,
+      "name": "Käthi Zürcher",
+      "jahrgang": 1982
+    },
+    {
+      "schuetzeId": 1,
+      "name": "Hans Müller",
+      "jahrgang": 1975
+    }
+  ]
+}
+```
+
+---
+
 ## 5. Wettkampf: `src/content/wettkaempfe/<slug>.json`
 
-| Feld        | Typ            | Pflicht | Regeln                                   |
-| ----------- | -------------- | ------- | ---------------------------------------- |
-| `id`        | Zahl           | ja      | positiv, eindeutig, unveränderlich       |
-| `name`      | Text           | ja      | nicht leer                               |
-| `datum`     | Text           | ja      | `JJJJ-MM-TT`, gültiges Datum             |
-| `disziplin` | Text           | ja      | nicht leer                               |
-| `eintraege` | Liste          | ja      | darf leer sein                           |
+| Feld               | Typ            | Pflicht | Regeln                                   |
+| ------------------ | -------------- | ------- | ---------------------------------------- |
+| `id`               | Zahl           | ja      | positiv, eindeutig, unveränderlich       |
+| `name`             | Text           | ja      | nicht leer                               |
+| `datum`            | Text           | ja      | `JJJJ-MM-TT`, gültiges Datum             |
+| `disziplin`        | Text           | ja      | nicht leer                               |
+| `eintraege`        | Liste          | ja      | darf leer sein                           |
+| `gruppenrangliste` | Liste          | nein    | nur vorhanden, wenn Gruppen teilnehmen   |
 
 ### Ranglisten-Eintrag (Element von `eintraege`)
 
@@ -145,6 +193,23 @@ Weitere Felder sind nicht erlaubt.
   `platz` und `resultat` sind ebenfalls redundant: Die Website rechnet beides nach und
   bricht den Build mit einer Fehlermeldung ab, wenn etwas nicht übereinstimmt.
   So ist sichergestellt, dass App und Website gleich rechnen.
+
+### Gruppenranglisten-Eintrag (Element von `gruppenrangliste`, optional)
+
+| Feld        | Typ   | Pflicht | Regeln                                             |
+| ----------- | ----- | ------- | -------------------------------------------------- |
+| `platz`     | Zahl  | ja      | berechnet gemäss Abschnitt 7b                      |
+| `gruppeId`  | Zahl  | ja      | Id einer vorhandenen Gruppen-Datei                 |
+| `name`      | Text  | ja      | Kopie aus der Gruppen-Datei (muss übereinstimmen)  |
+| `firma`     | Text  | ja      | Kopie aus der Gruppen-Datei (muss übereinstimmen)  |
+| `schuetzen` | Liste | ja      | Mitglieder der Gruppe mit ihrem `bestwert10er`     |
+| `total`     | Zahl  | ja      | Summe der `bestwert10er` aller Gruppenschützen     |
+
+Element von `schuetzen`: `{ "schuetzeId", "name", "jahrgang", "bestwert10er" }` (optional mit `"punkte10erIndex"` als 0-basierter Index in `punkte10er`, wenn ein Schütze in mehreren Gruppen dieses Wettkampfs eine bestimmte Serie gewählt hat).
+
+- Jede Gruppe kommt pro Wettkampf **höchstens einmal** vor.
+- Die Einträge sind sortiert nach `platz` aufsteigend, bei gleichem Platz nach `gruppeId` aufsteigend.
+- Wenn keine Gruppen am Wettkampf teilnehmen, wird das Feld `gruppenrangliste` weggelassen.
 
 **Beispiel** `src/content/wettkaempfe/2026-03-14-vereinsmeisterschaft.json`
 (gekürzt auf drei Einträge):
@@ -244,12 +309,16 @@ Für jeden Ranglisten-Eintrag:
 - **Bestwert 10er** = höchster Wert in `punkte10er` (leere Liste → 0)
 - **Bestwert 5er** = höchster Wert in `punkte5er` (leere Liste → 0)
 - **Resultat** (massgebend) = Bestwert 10er + Bestwert 5er
+- Es zählt also immer das **beste** Resultat – kein Durchschnitt, keine Summe aller Werte.
+- **Anzahl Resultate** = Anzahl Werte in `punkte10er` + Anzahl Werte in `punkte5er`
 
 Sortierung:
 
 1. Höheres **Resultat** ist besser.
 2. Bei gleichem Resultat: höherer **Bestwert 10er** ist besser.
-3. Sind beide gleich, teilen sich die Schützen denselben Platz.
+3. Sind beide gleich: wer **mehr Resultate** geschossen hat, ist besser
+   (Peter `90 · 70 · 69` schlägt Franz `90 · 88`).
+4. Ist auch das gleich, teilen sich die Schützen denselben Platz.
 
 **Platz** = 1 + Anzahl Einträge, die *echt besser* sind. Nach einem geteilten Platz wird
 entsprechend übersprungen (1, 1, 3, …).
@@ -260,12 +329,33 @@ entsprechend übersprungen (1, 1, 3, …).
 | ------- | ------------ | ----------- | --------- | -------- | ----- | ---------------------------------- |
 | A       | 92 · 95 · 89 | 48 · 47     | 95 + 48   | 143      | 1     | gleiches Resultat, aber 10er-Bestwert 95 > 94 |
 | B       | 94 · 90      | 47 · 49     | 94 + 49   | 143      | 2     |                                    |
-| D       | 93 · 96      | 48          | 96 + 48   | 144      | 1     | Gleichstand in beidem mit E        |
+| D       | 93 · 96      | 48          | 96 + 48   | 144      | 1     | Gleichstand in allem mit E (je 3 Resultate) |
 | E       | 96           | 46 · 48     | 96 + 48   | 144      | 1     | → D und E teilen Platz 1           |
 | F       | 91 · 89 · 94 | 47 · 45     | 94 + 47   | 141      | 3     | Platz 2 wird übersprungen          |
 | G       | (leer)       | (leer)      | 0 + 0     | 0        | 4     | leere Listen zählen 0              |
+| Peter   | 90 · 70 · 69 | (leer)      | 90 + 0    | 90       | 1     | gleiches Resultat, aber 3 Resultate > 2 |
+| Franz   | 90 · 88      | (leer)      | 90 + 0    | 90       | 2     |                                    |
 
-(A–B und D–G sind zwei getrennte Wettkämpfe.)
+(A–B, D–G und Peter–Franz sind drei getrennte Wettkämpfe.)
+
+---
+
+## 7b. Gruppenrangierung (gilt für App und Website identisch)
+
+Für die Gruppenrangliste zählen **nur** die Resultate der **10er-Scheibe** (5er-Scheiben werden für Gruppen nicht berücksichtigt):
+
+- Pro Gruppenmitglied:
+  - Ist der Schütze im jeweiligen Wettkampf **nur in einer Gruppe**: zählt automatisch sein **Bestwert 10er** (kein Eintrag oder leere `punkte10er` → 0).
+  - Ist der Schütze in **mehreren Gruppen** dieses Wettkampfs: zählt das für diese Gruppe **gewählte** 10er-Resultat (`punkte10erIndex`, ohne Wahl → 0). Jede geschossene 10er-Serie darf pro Wettkampf nur für **eine** Gruppe gewählt werden.
+- **Total** = Summe der zählenden 10er-Werte aller Mitglieder der Gruppe.
+
+Sortierung:
+
+1. Höheres **Total** ist besser.
+2. Bei gleichem Total: die sortierten Einzel-Bestwerte der Mitglieder absteigend vergleichen (höchstes Einzelresultat einer Gruppe ist besser, bei Gleichstand das zweithöchste usw.).
+3. Sind Total und alle sortierten Einzelwerte gleich, teilen sich die Gruppen denselben Platz.
+
+**Platz** = 1 + Anzahl Gruppen, die *echt besser* sind (1, 1, 3, …).
 
 ---
 
