@@ -47,7 +47,6 @@ const { name, jahrgang } = schuetze.data;
               <th scope="col">Wettkampf</th>
               <th scope="col">Disziplin</th>
               <th scope="col" class="zahl">Platz</th>
-              <th scope="col" class="zahl">Übungskehr</th>
               <th scope="col">10er-Scheibe</th>
               <th scope="col">5er-Scheibe</th>
               <th scope="col" class="zahl">Resultat</th>
@@ -71,7 +70,6 @@ const { name, jahrgang } = schuetze.data;
                   </td>
                   <td>{zelle(wettkampf.data.disziplin)}</td>
                   <td class="zahl">{zelle(`${eintrag.platz}. / ${wettkampf.data.eintraege.length}`)}</td>
-                  <td class="zahl">{zelle(eintrag.anzahlUebungskehr)}</td>
                   <td class="punkte">{zelle(formatPunkte(eintrag.punkte10er))}</td>
                   <td class="punkte">{zelle(formatPunkte(eintrag.punkte5er))}</td>
                   <td class="zahl resultat">{zelle(eintrag.resultat)}</td>

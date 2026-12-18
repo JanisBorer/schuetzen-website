@@ -62,7 +62,6 @@ const gruppenSlugs = await getGruppenSlugs();
               <th scope="col" class="zahl">Platz</th>
               <th scope="col">Name</th>
               <th scope="col" class="zahl">Jahrgang</th>
-              <th scope="col" class="zahl">Übungskehr</th>
               <th scope="col">10er-Scheibe</th>
               <th scope="col">5er-Scheibe</th>
               <th scope="col" class="zahl">Resultat</th>
@@ -77,7 +76,6 @@ const gruppenSlugs = await getGruppenSlugs();
                   <a href={`/schuetzen/${schuetzenSlugs.get(e.schuetzeId)}`}>{e.name}</a>
                 </td>
                 <td class="zahl">{e.jahrgang}</td>
-                <td class="zahl">{e.anzahlUebungskehr}</td>
                 <td class="punkte">{formatPunkte(e.punkte10er)}</td>
                 <td class="punkte">{formatPunkte(e.punkte5er)}</td>
                 <td class="zahl resultat">{e.resultat}</td>
