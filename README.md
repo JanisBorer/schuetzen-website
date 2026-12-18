@@ -65,7 +65,7 @@ Mit `npm run preview` kannst du das fertige Ergebnis anschauen.
 | `/news`                  | alle News, neueste zuerst                                           |
 | `/news/<slug>`           | ein News-Beitrag                                                    |
 | `/wettkaempfe`           | Tabelle aller Wettkämpfe, ganze Zeile klickbar                      |
-| `/wettkaempfe/<slug>`    | Rangliste mit allen Einzelwerten und dem massgebenden Resultat, ggf. Gruppenrangliste |
+| `/wettkaempfe/<slug>`    | Rangliste mit allen Einzelwerten, dem massgebenden Resultat und ggf. Preis; Gruppenrangliste |
 | `/schuetzen`             | alle Schützen alphabetisch mit Anzahl Wettkämpfe                    |
 | `/schuetzen/<slug>`      | ein Schütze mit allen Wettkämpfen, Plätzen und Resultaten           |
 | `/gruppen`               | alle Gruppen alphabetisch mit Firma, Anzahl Mitglieder und Wettkämpfe |

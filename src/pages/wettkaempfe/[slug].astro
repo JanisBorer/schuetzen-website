@@ -8,6 +8,7 @@ import {
   sortiereGruppenrangliste,
   formatDatumLang,
   formatPunkte,
+  formatPreis,
   isoDatum,
   type Wettkampf,
 } from '../../lib/daten';
@@ -23,6 +24,7 @@ interface Props {
 const { wettkampf } = Astro.props;
 const { name, datum, disziplin, eintraege, gruppenrangliste = [] } = wettkampf.data;
 const rangliste = sortiereRangliste(eintraege);
+const mitPreisen = eintraege.some((e) => e.preis);
 const gruppen = sortiereGruppenrangliste(gruppenrangliste);
 const schuetzenSlugs = await getSchuetzenSlugs();
 const gruppenSlugs = await getGruppenSlugs();
@@ -64,6 +66,7 @@ const gruppenSlugs = await getGruppenSlugs();
               <th scope="col">10er-Scheibe</th>
               <th scope="col">5er-Scheibe</th>
               <th scope="col" class="zahl">Resultat</th>
+              {mitPreisen && <th scope="col">Preis</th>}
             </tr>
           </thead>
           <tbody>
@@ -78,6 +81,7 @@ const gruppenSlugs = await getGruppenSlugs();
                 <td class="punkte">{formatPunkte(e.punkte10er)}</td>
                 <td class="punkte">{formatPunkte(e.punkte5er)}</td>
                 <td class="zahl resultat">{e.resultat}</td>
+                {mitPreisen && <td>{formatPreis(e.preis)}</td>}
               </tr>
             ))}
           </tbody>

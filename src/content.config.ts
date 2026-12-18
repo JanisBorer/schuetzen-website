@@ -100,6 +100,12 @@ const wettkaempfe = defineCollection({
         punkte10er: punkteListe('punkte10er'),
         punkte5er: punkteListe('punkte5er'),
         resultat: z.number({ error: 'Feld "resultat" fehlt.' }).int().min(0),
+        /** Gewonnener Preis, fehlt = kein Preis (DATENFORMAT.md, Abschnitt 5). */
+        preis: z
+          .enum(['goldkranz', 'silberkranz', 'bronzekranz', 'karte12', 'karte8', 'karte4'], {
+            error: 'Feld "preis" muss goldkranz, silberkranz, bronzekranz, karte12, karte8 oder karte4 sein.',
+          })
+          .optional(),
       }),
       { error: 'Feld "eintraege" fehlt oder ist keine Liste (leere Liste: []).' },
     ),

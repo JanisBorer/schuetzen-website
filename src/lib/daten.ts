@@ -356,6 +356,20 @@ export function isoDatum(datum: Date | string): string {
   return typeof datum === 'string' ? datum : datum.toISOString().slice(0, 10);
 }
 
+const preisNamen: Record<NonNullable<Ranglisteneintrag['preis']>, string> = {
+  goldkranz: 'Goldkranz',
+  silberkranz: 'Silberkranz',
+  bronzekranz: 'Bronzekranz',
+  karte12: '12-Fr.-Karte',
+  karte8: '8-Fr.-Karte',
+  karte4: '4-Fr.-Karte',
+};
+
+/** "goldkranz" → "Goldkranz", kein Preis → "–" */
+export function formatPreis(preis: Ranglisteneintrag['preis']): string {
+  return preis ? preisNamen[preis] : '–';
+}
+
 /** [90, 80, 88] → "90 · 80 · 88", leere Liste → "–" */
 export function formatPunkte(werte: number[]): string {
   return werte.length === 0 ? '–' : werte.join(' · ');
