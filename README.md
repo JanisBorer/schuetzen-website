@@ -71,6 +71,8 @@ Mit `npm run preview` kannst du das fertige Ergebnis anschauen.
 | `/gruppen`               | alle Gruppen alphabetisch mit Firma, Anzahl Mitglieder und Wettkämpfe |
 | `/gruppen/<slug>`        | eine Gruppe mit Mitgliedern und allen Gruppen-Resultaten            |
 | `/verein`                | Kontakt, Trainingszeiten, Adresse (aus `src/content/seiten/verein.md`) |
+| `/impressum`             | Impressum (Angaben aus `src/config.ts`)                              |
+| `/datenschutz`           | Datenschutzerklärung (Angaben aus `src/config.ts`)                   |
 
 ---
 
@@ -88,7 +90,7 @@ Zusätzlich wird geprüft, ob die Dateien zueinander passen:
 
 ```
 Die Inhaltsdateien passen nicht zusammen (siehe DATENFORMAT.md):
-  • Wettkampf "2026-05-09-pistolen-cup.json", Eintrag 3 (Sandra Keller): "platz" ist 2,
+  • Wettkampf "2026-05-09-fruehlings-cup.json", Eintrag 3 (Sandra Keller): "platz" ist 2,
     nach der Rangierungsregel aber 3.
 ```
 
@@ -144,6 +146,15 @@ Die Node-Version wird automatisch aus `.node-version` gelesen.
 Datei **`src/config.ts`** öffnen und die Texte zwischen den `'…'` ändern.
 Sie erscheinen automatisch in Kopfzeile, Footer, Startseite und Browser-Tab.
 Dort kannst du auch die Navigation anpassen.
+
+### Impressum und Datenschutz
+
+Die Seiten `/impressum` und `/datenschutz` (verlinkt im Footer) holen alle Angaben aus
+**`src/config.ts` → `rechtliches`** (Rechtsform, Sitz, Postadresse, Vertretung, UID, Hosting,
+Stand) sowie E-Mail und Telefon aus `kontakt`. Die Texte selbst stehen in
+`src/pages/impressum.astro` und `src/pages/datenschutz.astro`. Die Datenschutzerklärung geht
+davon aus, dass die Website keine Cookies, kein Tracking und keine fremden Inhalte (Karten,
+Videos, Google Fonts …) verwendet – wird so etwas eingebaut, muss der Text angepasst werden.
 
 ### Inhalt der Seite «Verein» (Trainingszeiten, Adresse, Kontaktpersonen)
 

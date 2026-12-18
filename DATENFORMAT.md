@@ -101,6 +101,10 @@ verschwindet beim nächsten Veröffentlichen und die neue entsteht.
 | `id`       | Zahl         | ja      | positiv, eindeutig, unveränderlich      |
 | `name`     | Text         | ja      | nicht leer                              |
 | `jahrgang` | Zahl         | ja      | 4-stellig, 1900 bis aktuelles Jahr      |
+| `lizenziert` | Wahrheitswert | nein  | `true` = lizenziert; fehlt = nicht lizenziert |
+
+- `lizenziert` wird nur geschrieben, wenn der Schütze lizenziert ist. Die Website zeigt es
+  nicht an; es steht in der Datei, damit «Neusten Stand holen» es nicht verliert.
 
 Weitere Felder sind nicht erlaubt.
 
@@ -167,9 +171,13 @@ Weitere Felder sind nicht erlaubt.
 | `id`               | Zahl           | ja      | positiv, eindeutig, unveränderlich       |
 | `name`             | Text           | ja      | nicht leer                               |
 | `datum`            | Text           | ja      | `JJJJ-MM-TT`, gültiges Datum             |
-| `disziplin`        | Text           | ja      | nicht leer                               |
+| `disziplin`        | Text           | ja      | `Liegend`, `Kniend` oder `Stehend`       |
 | `eintraege`        | Liste          | ja      | darf leer sein                           |
 | `gruppenrangliste` | Liste          | nein    | nur vorhanden, wenn Gruppen teilnehmen   |
+
+- `disziplin` ist die Stellung; geschossen wird immer Kleinkaliber 50m. Die App wählt sie aus
+  einer Liste (Standard: `Liegend`). Ältere Dateien mit anderem Text (z.B. `Gewehr 300m`)
+  übernimmt die App beim Import als `Liegend`.
 
 ### Ranglisten-Eintrag (Element von `eintraege`)
 
@@ -196,6 +204,9 @@ Weitere Felder sind nicht erlaubt.
   und bleibt erhalten.
 - Die Einträge sind sortiert nach `platz` aufsteigend, bei gleichem Platz nach
   `schuetzeId` aufsteigend.
+- Die **Bemerkung**, die man in der App pro Schütze im Wettkampf erfassen kann, steht
+  bewusst **nicht** in der Datei (nur in der App-Datenbank). Beim «Neusten Stand holen»
+  behält die App die eigenen Bemerkungen.
 - `name` und `jahrgang` sind eine Kopie, damit die Datei für sich allein lesbar ist.
   `platz` und `resultat` sind ebenfalls redundant: Die Website rechnet beides nach und
   bricht den Build mit einer Fehlermeldung ab, wenn etwas nicht übereinstimmt.
@@ -226,7 +237,7 @@ Element von `schuetzen`: `{ "schuetzeId", "name", "jahrgang", "bestwert10er" }` 
   "id": 1,
   "name": "Vereinsmeisterschaft",
   "datum": "2026-03-14",
-  "disziplin": "Gewehr 300m",
+  "disziplin": "Liegend",
   "eintraege": [
     {
       "platz": 1,

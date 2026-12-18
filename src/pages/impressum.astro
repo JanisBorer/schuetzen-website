@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { verein, istEmail, istTelefon } from '../config';
+
+// Alle Angaben kommen aus src/config.ts (verein, verein.kontakt, verein.rechtliches).
+const { kontakt, rechtliches: r } = verein;
+---
+
+<Layout titel="Impressum" beschreibung={`Impressum von ${verein.name}`}>
+  <article class="inhalt">
+    <h1>Impressum</h1>
+
+    <h2>Verantwortlich für diese Website</h2>
+    <p>
+      {r.postadresse.map((zeile) => <>{zeile}<br /></>)}
+    </p>
+    <p>
+      E-Mail: {istEmail(kontakt.email) ? <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a> : kontakt.email}<br />
+      Telefon:{' '}
+      {istTelefon(kontakt.telefon) ? <a href={`tel:${kontakt.telefon.replace(/\s/g, '')}`}>{kontakt.telefon}</a> : kontakt.telefon}
+    </p>
+
+    <h2>Angaben zum Verein</h2>
+    <dl class="steckbrief">
+      <dt>Rechtsform</dt>
+      <dd>{r.rechtsform}</dd>
+      <dt>Sitz</dt>
+      <dd>{r.sitz}</dd>
+      <dt>Vertreten durch</dt>
+      <dd>{r.vertretenDurch.map((p) => (p.funktion ? `${p.name} (${p.funktion})` : p.name)).join(', ')}</dd>
+      {
+        r.uid && (
+          <>
+            <dt>UID</dt>
+            <dd>{r.uid}</dd>
+          </>
+        )
+      }
+    </dl>
+
+    <h2>Haftungsausschluss</h2>
+    <p>
+      Wir prüfen die Inhalte dieser Website sorgfältig, übernehmen aber keine Gewähr für Richtigkeit, Vollständigkeit
+      und Aktualität. Ranglisten und Resultate werden von Hand erfasst; massgebend sind die offiziellen Ranglisten des
+      jeweiligen Anlasses. Haftungsansprüche wegen Schäden materieller oder immaterieller Art, die aus dem Zugriff auf
+      die Website, ihrer Nutzung oder aus technischen Störungen entstehen, sind – soweit gesetzlich zulässig –
+      ausgeschlossen.
+    </p>
+
+    <h2>Links zu anderen Websites</h2>
+    <p>
+      Für die Inhalte von Websites, auf die wir verlinken, sind ausschliesslich deren Betreiber verantwortlich. Der
+      Zugriff und die Nutzung erfolgen auf eigene Gefahr.
+    </p>
+
+    <h2>Urheberrecht</h2>
+    <p>
+      Texte, Fotos und weitere Inhalte dieser Website gehören {verein.name} oder den jeweils genannten Rechteinhabern.
+      Wer Inhalte weiterverwenden möchte, braucht vorher unsere schriftliche Zustimmung.
+    </p>
+
+    <h2>Datenschutz</h2>
+    <p>
+      Wie wir mit Personendaten umgehen (z.B. Namen in Ranglisten), steht in der
+      <a href="/datenschutz">Datenschutzerklärung</a>.
+    </p>
+
+    <p class="leise">Stand: {r.stand}</p>
+  </article>
+</Layout>

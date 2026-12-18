@@ -54,6 +54,8 @@ const schuetzen = defineCollection({
     id,
     name: text('name'),
     jahrgang,
+    /** Nur für die App (wird auf der Website nicht angezeigt); fehlt = nicht lizenziert. */
+    lizenziert: z.boolean({ error: 'Feld "lizenziert" muss true oder false sein.' }).optional(),
   }),
 });
 

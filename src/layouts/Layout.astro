@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { verein, navigation } from '../config';
+import { verein, navigation, istEmail, istTelefon } from '../config';
 
 interface Props {
   titel?: string;
@@ -55,10 +55,13 @@ const istAktiv = (href: string) => (href === '/' ? pfad === '/' : pfad === href 
           {verein.kontakt.adresse.map((zeile) => <>{zeile}<br /></>)}
         </p>
         <p>
-          <a href={`mailto:${verein.kontakt.email}`}>{verein.kontakt.email}</a><br />
-          <a href={`tel:${verein.kontakt.telefon.replace(/\s/g, '')}`}>{verein.kontakt.telefon}</a>
+          {istEmail(verein.kontakt.email) ? <a href={`mailto:${verein.kontakt.email}`}>{verein.kontakt.email}</a> : verein.kontakt.email}<br />
+          {istTelefon(verein.kontakt.telefon) ? <a href={`tel:${verein.kontakt.telefon.replace(/\s/g, '')}`}>{verein.kontakt.telefon}</a> : verein.kontakt.telefon}
         </p>
-        <p class="leise">© {new Date().getFullYear()} {verein.name}</p>
+        <p class="leise">
+          © {new Date().getFullYear()} {verein.name}<br />
+          <a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a>
+        </p>
       </div>
     </footer>
   </body>

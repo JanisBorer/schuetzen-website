@@ -1,22 +1,54 @@
 /**
  * Zentrale Vereinsangaben.
  * Hier änderst du Name, Ort und Kontakt – sie erscheinen automatisch
- * in Kopfzeile, Footer und Seitentitel.
+ * in Kopfzeile, Footer, Impressum, Datenschutz und Seitentitel.
+ *
+ * ⚠ Die echten Angaben fehlen noch (Erlaubnis ausstehend). Alles, was noch nicht feststeht,
+ * steht auf KOMMT_NOCH («Coming soon»). Einfach durch die echten Werte ersetzen.
  */
+export const KOMMT_NOCH = 'Coming soon';
+
 export const verein = {
-  name: 'Schützenverein Musterhausen',
-  kurzname: 'SV Musterhausen',
-  ort: 'Musterhausen',
+  name: KOMMT_NOCH,
+  kurzname: KOMMT_NOCH,
+  ort: KOMMT_NOCH,
   begruessung:
-    'Willkommen beim Schützenverein Musterhausen! Wir sind ein offener Verein für ' +
-    'Gewehr- und Pistolenschützen jeden Alters. Schau an einem Trainingsabend vorbei – ' +
-    'Leihwaffen und eine Einführung stehen bereit.',
+    'Willkommen! Wir sind ein offener Verein für Kleinkaliberschützen (50m) jeden Alters – ' +
+    'liegend, kniend und stehend. Schau an einem Trainingsabend vorbei.',
   kontakt: {
-    email: 'info@sv-musterhausen.ch',
-    telefon: '079 123 45 67',
-    adresse: ['Schützenhaus Musterhausen', 'Schiessstandweg 1', '1234 Musterhausen'],
+    email: KOMMT_NOCH,
+    telefon: KOMMT_NOCH,
+    adresse: [KOMMT_NOCH],
+  },
+  /** Angaben für Impressum und Datenschutzerklärung. */
+  rechtliches: {
+    /** Rechtsform, z.B. «Verein im Sinne von Art. 60 ff. ZGB». */
+    rechtsform: 'Verein im Sinne von Art. 60 ff. ZGB',
+    /** Sitz des Vereins gemäss Statuten (Gemeinde). */
+    sitz: KOMMT_NOCH,
+    /** Postadresse für rechtliche Anfragen (oft «Vereinsname, c/o Präsident, Strasse, PLZ Ort»). */
+    postadresse: [KOMMT_NOCH],
+    /** Wer den Verein vertritt bzw. für die Website verantwortlich ist, z.B. { name: 'Max Muster', funktion: 'Präsident' }. */
+    vertretenDurch: [{ name: KOMMT_NOCH, funktion: '' }],
+    /** UID-Nummer (CHE-…), nur wenn im Handelsregister eingetragen; sonst '' (dann wird die Zeile ausgeblendet). */
+    uid: KOMMT_NOCH,
+    /** Wo die Website gehostet wird, z.B. { name: 'Netlify, Inc.', land: 'USA', datenschutz: 'https://www.netlify.com/privacy/' }. */
+    hosting: { name: KOMMT_NOCH, land: '', datenschutz: '' },
+    /** Wo die Daten der Website gespeichert werden (Quellcode und Ranglisten-Dateien). */
+    speicherort: {
+      name: 'GitHub, Inc.',
+      land: 'USA',
+      datenschutz: 'https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement',
+    },
+    /** Datum der letzten Änderung von Impressum/Datenschutz. */
+    stand: '18. Dezember 2026',
   },
 };
+
+/** E-Mail als Link nur, wenn es wirklich eine Adresse ist (nicht «Coming soon»). */
+export const istEmail = (wert: string) => wert.includes('@');
+/** Telefon als Link nur, wenn eine Nummer drinsteht. */
+export const istTelefon = (wert: string) => /\d/.test(wert);
 
 /** Einträge der Navigation oben. */
 export const navigation = [

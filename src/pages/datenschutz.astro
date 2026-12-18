@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { verein, istEmail } from '../config';
+
+// Alle Angaben kommen aus src/config.ts (verein, verein.kontakt, verein.rechtliches).
+// Die Erklärung beschreibt die Website, wie sie gebaut ist: keine Cookies, kein Tracking,
+// keine eingebundenen Inhalte von Dritten. Wird das geändert, muss auch dieser Text angepasst werden.
+const { kontakt, rechtliches: r } = verein;
+---
+
+<Layout titel="Datenschutzerklärung" beschreibung={`Datenschutzerklärung von ${verein.name}`}>
+  <article class="inhalt">
+    <h1>Datenschutzerklärung</h1>
+    <p>
+      In dieser Datenschutzerklärung erklären wir, welche Personendaten wir im Zusammenhang mit dieser Website
+      bearbeiten. Sie richtet sich nach dem Schweizer Datenschutzgesetz (DSG).
+    </p>
+
+    <h2>1. Verantwortlich</h2>
+    <p>
+      {r.postadresse.map((zeile) => <>{zeile}<br /></>)}
+      E-Mail: {istEmail(kontakt.email) ? <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a> : kontakt.email}
+    </p>
+    <p>Fragen zum Datenschutz und Anliegen zu deinen Daten kannst du jederzeit an diese Adresse richten.</p>
+
+    <h2>2. Besuch der Website</h2>
+    <p>
+      Diese Website setzt <strong>keine Cookies</strong>, verwendet <strong>keine Analyse- oder Tracking-Dienste</strong>
+      und bindet keine Inhalte von Dritten ein (z.B. keine Karten, Videos, Schriften oder Social-Media-Knöpfe).
+    </p>
+    <p>
+      Beim Aufruf einer Seite speichert unser Hosting-Anbieter technisch notwendige Angaben in Protokolldateien, z.B.
+      IP-Adresse, Datum und Uhrzeit, aufgerufene Seite und Browser. Diese Daten dienen dem sicheren und stabilen
+      Betrieb der Website und werden nicht mit anderen Daten zusammengeführt.
+    </p>
+
+    <h2>3. Ranglisten, Resultate und Gruppen</h2>
+    <p>
+      Wir veröffentlichen Ranglisten unserer Wettkämpfe. Dazu gehören <strong>Name, Jahrgang, Resultate, gewonnene
+      Preise</strong> sowie bei Gruppenwettkämpfen der <strong>Gruppenname und die Firma</strong> der Gruppe. Zu jeder
+      Schützin und jedem Schützen gibt es eine Seite mit den eigenen Resultaten.
+    </p>
+    <p>
+      Die Veröffentlichung von Ranglisten ist im Schiesssport üblich und gehört zur Teilnahme an einem Wettkampf. Wer
+      nicht (mehr) namentlich auf der Website erscheinen möchte, kann sich jederzeit bei uns melden – wir entfernen oder
+      anonymisieren die Angaben dann.
+    </p>
+
+    <h2>4. News und Fotos</h2>
+    <p>
+      In News-Beiträgen können Namen und Fotos von Personen vorkommen, z.B. von Anlässen. Möchtest du nicht auf einem
+      Foto oder in einem Beitrag erscheinen, melde dich bei uns; wir entfernen es.
+    </p>
+
+    <h2>5. Kontakt per E-Mail oder Telefon</h2>
+    <p>
+      Wenn du uns kontaktierst, verwenden wir deine Angaben nur, um dein Anliegen zu bearbeiten. Wir geben sie nicht
+      an Dritte weiter.
+    </p>
+
+    <h2>6. Dienstleister und Bekanntgabe ins Ausland</h2>
+    <p>Für den Betrieb der Website setzen wir folgende Dienstleister ein:</p>
+    <ul>
+      <li>
+        <strong>Hosting:</strong> {r.hosting.name}
+        {r.hosting.land && <> ({r.hosting.land})</>}
+        {r.hosting.datenschutz && (
+          <>
+            {' '}– <a href={r.hosting.datenschutz} rel="noopener">Datenschutzerklärung</a>
+          </>
+        )}
+      </li>
+      <li>
+        <strong>Speicherung der Website-Daten</strong> (Texte, Ranglisten): {r.speicherort.name} ({r.speicherort.land}) –
+        <a href={r.speicherort.datenschutz} rel="noopener">Datenschutzerklärung</a>
+      </li>
+    </ul>
+    <p>
+      Dabei können Personendaten in Länder ausserhalb der Schweiz übermittelt werden, auch in Länder ohne gleichwertigen
+      Datenschutz (z.B. die USA). Die Dienstleister verpflichten sich in ihren Bedingungen zu einem angemessenen
+      Datenschutz, z.B. über Standardvertragsklauseln.
+    </p>
+
+    <h2>7. Aufbewahrung</h2>
+    <p>
+      Ranglisten und Resultate bleiben als Vereinsgeschichte online, solange niemand die Entfernung verlangt.
+      Protokolldateien des Hosting-Anbieters werden nach dessen Fristen gelöscht.
+    </p>
+
+    <h2>8. Deine Rechte</h2>
+    <p>
+      Du kannst jederzeit <strong>Auskunft</strong> verlangen, welche Daten wir über dich bearbeiten, und deren
+      <strong>Berichtigung</strong> oder <strong>Löschung</strong> verlangen. Du kannst auch der Veröffentlichung
+      widersprechen. Melde dich dazu bei der oben genannten Adresse. Ausserdem kannst du dich beim Eidgenössischen
+      Datenschutz- und Öffentlichkeitsbeauftragten (<a href="https://www.edoeb.admin.ch" rel="noopener">EDÖB</a>)
+      beschweren.
+    </p>
+
+    <h2>9. Änderungen</h2>
+    <p>Wir können diese Datenschutzerklärung anpassen. Es gilt die auf dieser Seite veröffentlichte Fassung.</p>
+
+    <p class="leise">Stand: {r.stand}</p>
+  </article>
+</Layout>
