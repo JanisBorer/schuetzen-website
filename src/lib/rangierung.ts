@@ -52,6 +52,38 @@ export function rangiere<T extends Punkte>(eintraege: T[]): { platz: number; res
 }
 
 // ---------------------------------------------------------------------------
+// Ranglisten pro Scheibe (nur Anzeige auf der Website)
+//
+// - Rangliste 10er: alle, die auf die 10er-Scheibe geschossen haben; Rangliste 5er
+//   ebenso für die 5er-Scheibe. Wer auf eine Scheibe nicht geschossen hat, fehlt dort.
+// - Es zählt der Bestwert auf dieser Scheibe; bei Gleichstand gewinnt, wer auf dieser
+//   Scheibe mehr Resultate geschossen hat (90 · 70 · 69 schlägt 90 · 88).
+// - Platz = 1 + Anzahl Einträge, die echt besser sind (1, 1, 3, …).
+// ---------------------------------------------------------------------------
+
+export type Scheibe = '10er' | '5er';
+
+export interface ScheibenPlatz<T> {
+  eintrag: T;
+  platz: number;
+  bestwert: number;
+  werte: number[];
+}
+
+/** Rangliste einer Scheibe, nach Platz sortiert (gleicher Platz: Reihenfolge der Eingabe). */
+export function rangiereScheibe<T extends Punkte>(eintraege: T[], scheibe: Scheibe): ScheibenPlatz<T>[] {
+  const mitWerten = eintraege
+    .map((eintrag) => ({ eintrag, werte: scheibe === '10er' ? eintrag.punkte10er : eintrag.punkte5er }))
+    .filter((x) => x.werte.length > 0)
+    .map((x) => ({ ...x, bestwert: bestwert(x.werte) }));
+  const besser = (a: (typeof mitWerten)[number], b: (typeof mitWerten)[number]) =>
+    a.bestwert !== b.bestwert ? a.bestwert > b.bestwert : a.werte.length > b.werte.length;
+  return mitWerten
+    .map((x) => ({ ...x, platz: 1 + mitWerten.filter((andere) => besser(andere, x)).length }))
+    .sort((a, b) => a.platz - b.platz);
+}
+
+// ---------------------------------------------------------------------------
 // Gruppenrangierung – identisch zur WPF-App (siehe DATENFORMAT.md, Abschnitt 7b).
 //
 // - Es zählen NUR die Werte der 10er-Scheibe.

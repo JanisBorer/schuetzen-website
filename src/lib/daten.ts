@@ -9,7 +9,14 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
-import { gruppenSchuetzenWert, rangiere, rangiereGruppen } from './rangierung';
+import {
+  gruppenSchuetzenWert,
+  rangiere,
+  rangiereGruppen,
+  rangiereScheibe,
+  type Scheibe,
+  type ScheibenPlatz,
+} from './rangierung';
 
 export type News = CollectionEntry<'news'>;
 export type Wettkampf = CollectionEntry<'wettkaempfe'>;
@@ -236,6 +243,20 @@ export async function getAlleWettkaempfe(): Promise<Wettkampf[]> {
 
 export async function getNeusteWettkaempfe(anzahl: number): Promise<Wettkampf[]> {
   return (await getAlleWettkaempfe()).slice(0, anzahl);
+}
+
+/** Rangliste einer Scheibe (nur wer darauf geschossen hat), bei gleichem Platz nach Name. */
+export function scheibenRangliste(eintraege: Ranglisteneintrag[], scheibe: Scheibe): ScheibenPlatz<Ranglisteneintrag>[] {
+  return rangiereScheibe(eintraege, scheibe).sort(
+    (a, b) => a.platz - b.platz || vergleicheText(a.eintrag.name, b.eintrag.name),
+  );
+}
+
+/** Platz eines Schützen in der Rangliste einer Scheibe, z.B. "2. / 7"; nicht geschossen → "–". */
+export function scheibenPlatzText(eintraege: Ranglisteneintrag[], schuetzeId: number, scheibe: Scheibe): string {
+  const liste = rangiereScheibe(eintraege, scheibe);
+  const eigener = liste.find((x) => x.eintrag.schuetzeId === schuetzeId);
+  return eigener ? `${eigener.platz}. / ${liste.length}` : '–';
 }
 
 /** Rangliste sortiert nach Platz, bei gleichem Platz nach Name. */

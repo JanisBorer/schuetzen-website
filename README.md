@@ -65,9 +65,9 @@ Mit `npm run preview` kannst du das fertige Ergebnis anschauen.
 | `/news`                  | alle News, neueste zuerst                                           |
 | `/news/<slug>`           | ein News-Beitrag                                                    |
 | `/wettkaempfe`           | Tabelle aller Wettkämpfe, ganze Zeile klickbar                      |
-| `/wettkaempfe/<slug>`    | Rangliste mit allen Einzelwerten, dem massgebenden Resultat und ggf. Preis; Gruppenrangliste |
+| `/wettkaempfe/<slug>`    | Rangliste 10er-Scheibe und 5er-Scheibe (umschaltbar) mit allen Einzelwerten, Bestwert und ggf. Preis; Gruppenrangliste |
 | `/schuetzen`             | alle Schützen alphabetisch mit Anzahl Wettkämpfe                    |
-| `/schuetzen/<slug>`      | ein Schütze mit allen Wettkämpfen, Plätzen und Resultaten           |
+| `/schuetzen/<slug>`      | ein Schütze mit allen Wettkämpfen, Resultaten und Platz pro Scheibe |
 | `/gruppen`               | alle Gruppen alphabetisch mit Firma, Anzahl Mitglieder und Wettkämpfe |
 | `/gruppen/<slug>`        | eine Gruppe mit Mitgliedern und allen Gruppen-Resultaten            |
 | `/verein`                | Kontakt, Trainingszeiten, Adresse (aus `src/content/seiten/verein.md`) |

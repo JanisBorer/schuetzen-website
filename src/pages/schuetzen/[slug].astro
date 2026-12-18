@@ -1,6 +1,13 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getAlleSchuetzen, formatDatum, formatPunkte, isoDatum, type SchuetzeMitTeilnahmen } from '../../lib/daten';
+import {
+  getAlleSchuetzen,
+  formatDatum,
+  formatPunkte,
+  isoDatum,
+  scheibenPlatzText,
+  type SchuetzeMitTeilnahmen,
+} from '../../lib/daten';
 
 export async function getStaticPaths() {
   const schuetzen = await getAlleSchuetzen();
@@ -46,10 +53,10 @@ const { name, jahrgang } = schuetze.data;
               <th scope="col">Datum</th>
               <th scope="col">Wettkampf</th>
               <th scope="col">Disziplin</th>
-              <th scope="col" class="zahl">Platz</th>
               <th scope="col">10er-Scheibe</th>
+              <th scope="col" class="zahl">Platz 10er</th>
               <th scope="col">5er-Scheibe</th>
-              <th scope="col" class="zahl">Resultat</th>
+              <th scope="col" class="zahl">Platz 5er</th>
             </tr>
           </thead>
           <tbody>
@@ -69,10 +76,10 @@ const { name, jahrgang } = schuetze.data;
                     <a href={href} class="haupt">{wettkampf.data.name}</a>
                   </td>
                   <td>{zelle(wettkampf.data.disziplin)}</td>
-                  <td class="zahl">{zelle(`${eintrag.platz}. / ${wettkampf.data.eintraege.length}`)}</td>
                   <td class="punkte">{zelle(formatPunkte(eintrag.punkte10er))}</td>
+                  <td class="zahl">{zelle(scheibenPlatzText(wettkampf.data.eintraege, eintrag.schuetzeId, '10er'))}</td>
                   <td class="punkte">{zelle(formatPunkte(eintrag.punkte5er))}</td>
-                  <td class="zahl resultat">{zelle(eintrag.resultat)}</td>
+                  <td class="zahl">{zelle(scheibenPlatzText(wettkampf.data.eintraege, eintrag.schuetzeId, '5er'))}</td>
                 </tr>
               );
             })}

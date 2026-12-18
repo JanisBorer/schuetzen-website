@@ -4,7 +4,7 @@ import {
   getAlleWettkaempfe,
   getSchuetzenSlugs,
   getGruppenSlugs,
-  sortiereRangliste,
+  scheibenRangliste,
   sortiereGruppenrangliste,
   formatDatumLang,
   formatPunkte,
@@ -23,7 +23,10 @@ interface Props {
 }
 const { wettkampf } = Astro.props;
 const { name, datum, disziplin, eintraege, gruppenrangliste = [] } = wettkampf.data;
-const rangliste = sortiereRangliste(eintraege);
+const ranglisten = [
+  { scheibe: '10er', titel: '10er-Scheibe', liste: scheibenRangliste(eintraege, '10er') },
+  { scheibe: '5er', titel: '5er-Scheibe', liste: scheibenRangliste(eintraege, '5er') },
+] as const;
 const mitPreisen = eintraege.some((e) => e.preis);
 const gruppen = sortiereGruppenrangliste(gruppenrangliste);
 const schuetzenSlugs = await getSchuetzenSlugs();
@@ -52,44 +55,61 @@ const gruppenSlugs = await getGruppenSlugs();
   </dl>
 
   <h2>Rangliste</h2>
-  {rangliste.length === 0 && <p class="leise">Für diesen Wettkampf ist noch keine Rangliste erfasst.</p>}
+  {eintraege.length === 0 && <p class="leise">Für diesen Wettkampf ist noch keine Rangliste erfasst.</p>}
   {
-    rangliste.length > 0 && (
-      <div class="tabelle-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col" class="zahl">Platz</th>
-              <th scope="col">Name</th>
-              <th scope="col" class="zahl">Jahrgang</th>
-              <th scope="col">10er-Scheibe</th>
-              <th scope="col">5er-Scheibe</th>
-              <th scope="col" class="zahl">Resultat</th>
-              {mitPreisen && <th scope="col">Preis</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {rangliste.map((e) => (
-              <tr>
-                <td class="zahl">{e.platz}.</td>
-                <td>
-                  <a href={`/schuetzen/${schuetzenSlugs.get(e.schuetzeId)}`}>{e.name}</a>
-                </td>
-                <td class="zahl">{e.jahrgang}</td>
-                <td class="punkte">{formatPunkte(e.punkte10er)}</td>
-                <td class="punkte">{formatPunkte(e.punkte5er)}</td>
-                <td class="zahl resultat">{e.resultat}</td>
-                {mitPreisen && <td>{formatPreis(e.preis)}</td>}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    eintraege.length > 0 && (
+      <div class="ranglisten">
+        <input type="radio" name="scheibe" id="scheibe-10er" class="umschalter" checked />
+        <input type="radio" name="scheibe" id="scheibe-5er" class="umschalter" />
+        <div class="umschalt-knoepfe">
+          {ranglisten.map((r) => (
+            <label for={`scheibe-${r.scheibe}`}>
+              {r.titel} <span class="leise">({r.liste.length})</span>
+            </label>
+          ))}
+        </div>
+        {ranglisten.map((r) => (
+          <div class={`rangliste rangliste-${r.scheibe}`}>
+            {r.liste.length === 0 && <p class="leise">Niemand hat auf die {r.titel} geschossen.</p>}
+            {r.liste.length > 0 && (
+              <div class="tabelle-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col" class="zahl">Platz</th>
+                      <th scope="col">Name</th>
+                      <th scope="col" class="zahl">Jahrgang</th>
+                      <th scope="col">Resultate</th>
+                      <th scope="col" class="zahl">Bestes</th>
+                      {mitPreisen && <th scope="col">Preis</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.liste.map(({ eintrag: e, platz, bestwert, werte }) => (
+                      <tr>
+                        <td class="zahl">{platz}.</td>
+                        <td>
+                          <a href={`/schuetzen/${schuetzenSlugs.get(e.schuetzeId)}`}>{e.name}</a>
+                        </td>
+                        <td class="zahl">{e.jahrgang}</td>
+                        <td class="punkte">{formatPunkte(werte)}</td>
+                        <td class="zahl resultat">{bestwert}</td>
+                        {mitPreisen && <td>{formatPreis(e.preis)}</td>}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        ))}
       </div>
     )
   }
   <p class="leise">
-    Es zählt das beste Resultat: bester Wert der 10er-Scheibe + bester Wert der 5er-Scheibe. Bei Gleichstand
-    entscheidet der höhere Bestwert der 10er-Scheibe, danach wer mehr Resultate geschossen hat.
+    Es gibt je eine Rangliste für die 10er- und die 5er-Scheibe; dort steht, wer auf diese Scheibe geschossen hat.
+    Es zählt das beste Resultat auf der Scheibe (kein Durchschnitt). Bei Gleichstand gewinnt, wer mehr Resultate
+    geschossen hat.
   </p>
 
   {
