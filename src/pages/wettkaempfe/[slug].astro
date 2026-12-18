@@ -48,7 +48,9 @@ const gruppenSlugs = await getGruppenSlugs();
       gruppen.length > 0 && (
         <>
           <dt>Gruppen</dt>
-          <dd><a href="#gruppen">{gruppen.length}</a></dd>
+          <dd>
+            <label for="rangliste-wahl-gruppen" class="als-link">{gruppen.length}</label>
+          </dd>
         </>
       )
     }
@@ -58,16 +60,23 @@ const gruppenSlugs = await getGruppenSlugs();
   {eintraege.length === 0 && <p class="leise">Für diesen Wettkampf ist noch keine Rangliste erfasst.</p>}
   {
     eintraege.length > 0 && (
-      <div class="ranglisten">
-        <input type="radio" name="scheibe" id="scheibe-10er" class="umschalter" checked />
-        <input type="radio" name="scheibe" id="scheibe-5er" class="umschalter" />
+      <div class="ranglisten" id="gruppen">
+        <input type="radio" name="rangliste" id="rangliste-wahl-10er" class="umschalter" checked />
+        <input type="radio" name="rangliste" id="rangliste-wahl-5er" class="umschalter" />
+        {gruppen.length > 0 && <input type="radio" name="rangliste" id="rangliste-wahl-gruppen" class="umschalter" />}
         <div class="umschalt-knoepfe">
           {ranglisten.map((r) => (
-            <label for={`scheibe-${r.scheibe}`}>
+            <label for={`rangliste-wahl-${r.scheibe}`}>
               {r.titel} <span class="leise">({r.liste.length})</span>
             </label>
           ))}
+          {gruppen.length > 0 && (
+            <label for="rangliste-wahl-gruppen">
+              Gruppen <span class="leise">({gruppen.length})</span>
+            </label>
+          )}
         </div>
+
         {ranglisten.map((r) => (
           <div class={`rangliste rangliste-${r.scheibe}`}>
             {r.liste.length === 0 && <p class="leise">Niemand hat auf die {r.titel} geschossen.</p>}
@@ -101,65 +110,68 @@ const gruppenSlugs = await getGruppenSlugs();
                 </table>
               </div>
             )}
+            <p class="leise">
+              In dieser Rangliste steht, wer auf die {r.titel} geschossen hat. Es zählt das beste Resultat (kein
+              Durchschnitt). Bei Gleichstand gewinnt, wer mehr Resultate geschossen hat.
+            </p>
           </div>
         ))}
+
+        {gruppen.length > 0 && (
+          <div class="rangliste rangliste-gruppen">
+            <div class="tabelle-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col" class="zahl">Platz</th>
+                    <th scope="col">Gruppe</th>
+                    <th scope="col">Firma</th>
+                    <th scope="col">Schützen (10er-Resultat)</th>
+                    <th scope="col" class="zahl">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gruppen.map((g) => (
+                    <tr>
+                      <td class="zahl">{g.platz}.</td>
+                      <td>
+                        <a href={`/gruppen/${gruppenSlugs.get(g.gruppeId)}`}>{g.name}</a>
+                      </td>
+                      <td>{g.firma || '–'}</td>
+                      <td>
+                        <ul class="gruppen-schuetzen">
+                          {g.schuetzen.map((s) => (
+                            <li>
+                              <a href={`/schuetzen/${schuetzenSlugs.get(s.schuetzeId)}`}>{s.name}</a>{' '}
+                              <span class="punkte">{s.bestwert10er}</span>
+                              {s.punkte10erIndex !== undefined && (
+                                <span class="leise"> ({s.punkte10erIndex + 1}. Serie)</span>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </td>
+                      <td class="zahl resultat">{g.total}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="leise">
+              Für Gruppen zählt nur die 10er-Scheibe: Total = Summe der besten 10er-Resultate aller Mitglieder. Ist
+              ein Schütze in mehreren Gruppen, zählt pro Gruppe die dafür gewählte Serie. Bei Gleichstand entscheidet
+              das höchste Einzelresultat, dann das zweithöchste usw.
+            </p>
+          </div>
+        )}
       </div>
     )
   }
-  <p class="leise">
-    Es gibt je eine Rangliste für die 10er- und die 5er-Scheibe; dort steht, wer auf diese Scheibe geschossen hat.
-    Es zählt das beste Resultat auf der Scheibe (kein Durchschnitt). Bei Gleichstand gewinnt, wer mehr Resultate
-    geschossen hat.
-  </p>
-
-  {
-    gruppen.length > 0 && (
-      <>
-        <h2 id="gruppen">Gruppenrangliste</h2>
-        <div class="tabelle-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col" class="zahl">Platz</th>
-                <th scope="col">Gruppe</th>
-                <th scope="col">Firma</th>
-                <th scope="col">Schützen (10er-Resultat)</th>
-                <th scope="col" class="zahl">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {gruppen.map((g) => (
-                <tr>
-                  <td class="zahl">{g.platz}.</td>
-                  <td>
-                    <a href={`/gruppen/${gruppenSlugs.get(g.gruppeId)}`}>{g.name}</a>
-                  </td>
-                  <td>{g.firma || '–'}</td>
-                  <td>
-                    <ul class="gruppen-schuetzen">
-                      {g.schuetzen.map((s) => (
-                        <li>
-                          <a href={`/schuetzen/${schuetzenSlugs.get(s.schuetzeId)}`}>{s.name}</a>{' '}
-                          <span class="punkte">{s.bestwert10er}</span>
-                          {s.punkte10erIndex !== undefined && (
-                            <span class="leise"> ({s.punkte10erIndex + 1}. Serie)</span>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                  <td class="zahl resultat">{g.total}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p class="leise">
-          Für Gruppen zählt nur die 10er-Scheibe: Total = Summe der besten 10er-Resultate aller Mitglieder. Ist ein
-          Schütze in mehreren Gruppen, zählt pro Gruppe die dafür gewählte Serie. Bei Gleichstand entscheidet das
-          höchste Einzelresultat, dann das zweithöchste usw.
-        </p>
-      </>
-    )
-  }
+  <script is:inline>
+    // Link «…#gruppen» (z.B. von einer Gruppenseite) öffnet direkt die Gruppenrangliste.
+    if (location.hash === '#gruppen') {
+      const wahl = document.getElementById('rangliste-wahl-gruppen');
+      if (wahl) wahl.checked = true;
+    }
+  </script>
 </Layout>

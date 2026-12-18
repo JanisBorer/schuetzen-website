@@ -206,7 +206,7 @@ td.resultat {
   background: var(--farbe-akzent-hell);
 }
 
-/* Wettkampf: Umschalter zwischen Rangliste 10er- und 5er-Scheibe (ohne JavaScript) */
+/* Wettkampf: Umschalter zwischen Rangliste 10er, 5er und Gruppen (ohne JavaScript) */
 .ranglisten > .umschalter { position: absolute; opacity: 0; pointer-events: none; }
 .umschalt-knoepfe { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
 .umschalt-knoepfe label {
@@ -218,18 +218,23 @@ td.resultat {
   font-weight: 600;
 }
 .umschalt-knoepfe label:hover { background: var(--farbe-primaer-hell); }
-#scheibe-10er:checked ~ .umschalt-knoepfe label[for='scheibe-10er'],
-#scheibe-5er:checked ~ .umschalt-knoepfe label[for='scheibe-5er'] {
+#rangliste-wahl-10er:checked ~ .umschalt-knoepfe label[for='rangliste-wahl-10er'],
+#rangliste-wahl-5er:checked ~ .umschalt-knoepfe label[for='rangliste-wahl-5er'],
+#rangliste-wahl-gruppen:checked ~ .umschalt-knoepfe label[for='rangliste-wahl-gruppen'] {
   background: var(--farbe-primaer);
   color: #fff;
 }
-#scheibe-10er:checked ~ .umschalt-knoepfe label[for='scheibe-10er'] .leise,
-#scheibe-5er:checked ~ .umschalt-knoepfe label[for='scheibe-5er'] .leise { color: inherit; }
-#scheibe-10er:focus-visible ~ .umschalt-knoepfe label[for='scheibe-10er'],
-#scheibe-5er:focus-visible ~ .umschalt-knoepfe label[for='scheibe-5er'] {
+.umschalt-knoepfe label .leise { color: inherit; opacity: 0.8; }
+#rangliste-wahl-10er:focus-visible ~ .umschalt-knoepfe label[for='rangliste-wahl-10er'],
+#rangliste-wahl-5er:focus-visible ~ .umschalt-knoepfe label[for='rangliste-wahl-5er'],
+#rangliste-wahl-gruppen:focus-visible ~ .umschalt-knoepfe label[for='rangliste-wahl-gruppen'] {
   outline: 2px solid var(--farbe-akzent);
   outline-offset: 2px;
 }
-.rangliste-5er { display: none; }
-#scheibe-5er:checked ~ .rangliste-10er { display: none; }
-#scheibe-5er:checked ~ .rangliste-5er { display: block; }
+.rangliste { display: none; }
+#rangliste-wahl-10er:checked ~ .rangliste-10er,
+#rangliste-wahl-5er:checked ~ .rangliste-5er,
+#rangliste-wahl-gruppen:checked ~ .rangliste-gruppen { display: block; }
+/* sieht aus wie ein Link, schaltet aber eine Rangliste um */
+label.als-link { color: var(--farbe-primaer); text-decoration: underline; cursor: pointer; }
+label.als-link:hover { color: var(--farbe-akzent); }
