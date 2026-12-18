@@ -377,7 +377,9 @@ export function isoDatum(datum: Date | string): string {
   return typeof datum === 'string' ? datum : datum.toISOString().slice(0, 10);
 }
 
-const preisNamen: Record<NonNullable<Ranglisteneintrag['preis']>, string> = {
+type Preis = NonNullable<Ranglisteneintrag['preise']>[number];
+
+const preisNamen: Record<Preis, string> = {
   goldkranz: 'Goldkranz',
   silberkranz: 'Silberkranz',
   bronzekranz: 'Bronzekranz',
@@ -386,9 +388,17 @@ const preisNamen: Record<NonNullable<Ranglisteneintrag['preis']>, string> = {
   karte4: '4-Fr.-Karte',
 };
 
-/** "goldkranz" → "Goldkranz", kein Preis → "–" */
-export function formatPreis(preis: Ranglisteneintrag['preis']): string {
-  return preis ? preisNamen[preis] : '–';
+/**
+ * Preise zusammengefasst in der Reihenfolge Gold … 4-Fr.-Karte:
+ * ["karte4", "goldkranz", "goldkranz"] → "2× Goldkranz, 4-Fr.-Karte"; keine → "–"
+ */
+export function formatPreise(preise: Ranglisteneintrag['preise']): string {
+  if (!preise || preise.length === 0) return '–';
+  return (Object.keys(preisNamen) as Preis[])
+    .map((p) => ({ name: preisNamen[p], anzahl: preise.filter((x) => x === p).length }))
+    .filter((x) => x.anzahl > 0)
+    .map((x) => (x.anzahl > 1 ? `${x.anzahl}× ${x.name}` : x.name))
+    .join(', ');
 }
 
 /** [90, 80, 88] → "90 · 80 · 88", leere Liste → "–" */

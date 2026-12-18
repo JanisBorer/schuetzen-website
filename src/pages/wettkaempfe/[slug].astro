@@ -8,7 +8,7 @@ import {
   sortiereGruppenrangliste,
   formatDatumLang,
   formatPunkte,
-  formatPreis,
+  formatPreise,
   isoDatum,
   type Wettkampf,
 } from '../../lib/daten';
@@ -27,7 +27,7 @@ const ranglisten = [
   { scheibe: '10er', titel: '10er-Scheibe', liste: scheibenRangliste(eintraege, '10er') },
   { scheibe: '5er', titel: '5er-Scheibe', liste: scheibenRangliste(eintraege, '5er') },
 ] as const;
-const mitPreisen = eintraege.some((e) => e.preis);
+const mitPreisen = eintraege.some((e) => (e.preise?.length ?? 0) > 0);
 const gruppen = sortiereGruppenrangliste(gruppenrangliste);
 const schuetzenSlugs = await getSchuetzenSlugs();
 const gruppenSlugs = await getGruppenSlugs();
@@ -90,7 +90,7 @@ const gruppenSlugs = await getGruppenSlugs();
                       <th scope="col" class="zahl">Jahrgang</th>
                       <th scope="col">Resultate</th>
                       <th scope="col" class="zahl">Bestes</th>
-                      {mitPreisen && <th scope="col">Preis</th>}
+                      {mitPreisen && <th scope="col">Preise</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -103,7 +103,7 @@ const gruppenSlugs = await getGruppenSlugs();
                         <td class="zahl">{e.jahrgang}</td>
                         <td class="punkte">{formatPunkte(werte)}</td>
                         <td class="zahl resultat">{bestwert}</td>
-                        {mitPreisen && <td>{formatPreis(e.preis)}</td>}
+                        {mitPreisen && <td>{formatPreise(e.preise)}</td>}
                       </tr>
                     ))}
                   </tbody>

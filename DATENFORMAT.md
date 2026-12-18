@@ -183,12 +183,15 @@ Weitere Felder sind nicht erlaubt.
 | `punkte10er`        | Liste von Zahlen  | ja      | beliebig viele ganze Zahlen ≥ 0, darf leer sein     |
 | `punkte5er`         | Liste von Zahlen  | ja      | beliebig viele ganze Zahlen ≥ 0, darf leer sein     |
 | `resultat`          | Zahl              | ja      | massgebendes Resultat gemäss Abschnitt 7            |
-| `preis`             | Text              | nein    | gewonnener Preis, siehe unten; fehlt = kein Preis    |
+| `preise`            | Liste von Texten  | nein    | gewonnene Preise, siehe unten; fehlt = kein Preis    |
 
 - Jeder Schütze kommt pro Wettkampf **höchstens einmal** vor.
-- `preis` wird in der App von Hand gewählt. Erlaubte Werte: `goldkranz`, `silberkranz`,
+- `preise` wird in der App von Hand erfasst. Erlaubte Werte: `goldkranz`, `silberkranz`,
   `bronzekranz`, `karte12` (12-Fr.-Karte), `karte8` (8-Fr.-Karte), `karte4` (4-Fr.-Karte).
-  Ohne Preis wird die ganze Zeile weggelassen.
+  Ein Schütze kann mehrere Preise haben, auch denselben mehrmals (z.B. an jedem Tag eines
+  mehrtägigen Volksschiessens ein Kranz): `["goldkranz", "goldkranz", "karte4"]`.
+  Reihenfolge = Erfassungsreihenfolge. Ohne Preis wird die ganze Zeile weggelassen.
+  (Ältere Dateien mit einem einzelnen Feld `preis` liest die App beim Import noch ein.)
 - Die Reihenfolge der Werte in `punkte10er`/`punkte5er` ist die Erfassungsreihenfolge
   und bleibt erhalten.
 - Die Einträge sind sortiert nach `platz` aufsteigend, bei gleichem Platz nach
