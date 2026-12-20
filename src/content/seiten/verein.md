@@ -13,11 +13,13 @@ Coming soon
 
 ## Adresse
 
-Coming soon
+Sportschützen Kleinlützel  
+Rüttiweg 509  
+4245 Kleinlützel
 
 ## Kontakt
 
-Coming soon
+E-Mail: [janis.borer09@gmail.com](mailto:janis.borer09@gmail.com)
 
 ## Schnuppern
 

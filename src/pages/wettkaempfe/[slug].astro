@@ -2,7 +2,6 @@
 import Layout from '../../layouts/Layout.astro';
 import {
   getAlleWettkaempfe,
-  getSchuetzenSlugs,
   getGruppenSlugs,
   getLizenzierteIds,
   scheibenRangliste,
@@ -51,7 +50,6 @@ const ranglisten = [
   },
 ];
 const gruppen = sortiereGruppenrangliste(gruppenrangliste);
-const schuetzenSlugs = await getSchuetzenSlugs();
 const gruppenSlugs = await getGruppenSlugs();
 ---
 
@@ -122,9 +120,7 @@ const gruppenSlugs = await getGruppenSlugs();
                     {r.liste.map(({ eintrag: e, platz, bestwert, werte }) => (
                       <tr>
                         <td class="zahl">{platz}.</td>
-                        <td>
-                          <a href={`/schuetzen/${schuetzenSlugs.get(e.schuetzeId)}`}>{e.name}</a>
-                        </td>
+                        <td>{e.name}</td>
                         <td class="zahl">{e.jahrgang}</td>
                         <td class="punkte">{formatPunkte(werte)}</td>
                         <td class="zahl resultat">{bestwert}</td>
@@ -164,7 +160,7 @@ const gruppenSlugs = await getGruppenSlugs();
                         <ul class="gruppen-schuetzen">
                           {g.schuetzen.map((s) => (
                             <li>
-                              <a href={`/schuetzen/${schuetzenSlugs.get(s.schuetzeId)}`}>{s.name}</a>{' '}
+                              {s.name}{' '}
                               <span class="punkte">{s.bestwert10er}</span>
                               {s.punkte10erIndex !== undefined && (
                                 <span class="leise"> ({s.punkte10erIndex + 1}. Serie)</span>

@@ -12,6 +12,12 @@ const { kontakt, rechtliches: r } = verein;
 
     <h2>Verantwortlich für diese Website</h2>
     <p>
+      {r.verantwortlich.name}<br />
+      E-Mail: <a href={`mailto:${r.verantwortlich.email}`}>{r.verantwortlich.email}</a>
+    </p>
+
+    <h2>Verein</h2>
+    <p>
       {r.postadresse.map((zeile) => <>{zeile}<br /></>)}
     </p>
     <p>

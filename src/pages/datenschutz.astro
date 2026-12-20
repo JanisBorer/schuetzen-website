@@ -1,11 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { verein, istEmail } from '../config';
+import { verein } from '../config';
 
 // Alle Angaben kommen aus src/config.ts (verein, verein.kontakt, verein.rechtliches).
 // Die Erklärung beschreibt die Website, wie sie gebaut ist: keine Cookies, kein Tracking,
 // keine eingebundenen Inhalte von Dritten. Wird das geändert, muss auch dieser Text angepasst werden.
-const { kontakt, rechtliches: r } = verein;
+const { rechtliches: r } = verein;
 ---
 
 <Layout titel="Datenschutzerklärung" beschreibung={`Datenschutzerklärung von ${verein.name}`}>
@@ -19,7 +19,10 @@ const { kontakt, rechtliches: r } = verein;
     <h2>1. Verantwortlich</h2>
     <p>
       {r.postadresse.map((zeile) => <>{zeile}<br /></>)}
-      E-Mail: {istEmail(kontakt.email) ? <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a> : kontakt.email}
+    </p>
+    <p>
+      Verantwortlich für diese Website: {r.verantwortlich.name}<br />
+      E-Mail: <a href={`mailto:${r.verantwortlich.email}`}>{r.verantwortlich.email}</a>
     </p>
     <p>Fragen zum Datenschutz und Anliegen zu deinen Daten kannst du jederzeit an diese Adresse richten.</p>
 
@@ -37,8 +40,9 @@ const { kontakt, rechtliches: r } = verein;
     <h2>3. Ranglisten, Resultate und Gruppen</h2>
     <p>
       Wir veröffentlichen Ranglisten unserer Wettkämpfe. Dazu gehören <strong>Name, Jahrgang und
-      Resultate</strong> sowie bei Gruppenwettkämpfen der <strong>Gruppenname und die Firma</strong> der Gruppe. Zu jeder
-      Schützin und jedem Schützen gibt es eine Seite mit den eigenen Resultaten.
+      Resultate</strong> sowie bei Gruppenwettkämpfen der <strong>Gruppenname und die Firma</strong> der Gruppe.
+      Es gibt keine eigenen Seiten pro Person; Namen erscheinen nur in den Ranglisten der Wettkämpfe und bei den
+      Gruppen.
     </p>
     <p>
       Die Veröffentlichung von Ranglisten ist im Schiesssport üblich und gehört zur Teilnahme an einem Wettkampf. Wer

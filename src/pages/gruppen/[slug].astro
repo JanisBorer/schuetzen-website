@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getAlleGruppen, getSchuetzenSlugs, formatDatum, isoDatum, type GruppeMitTeilnahmen } from '../../lib/daten';
+import { getAlleGruppen, formatDatum, isoDatum, type GruppeMitTeilnahmen } from '../../lib/daten';
 
 export async function getStaticPaths() {
   const gruppen = await getAlleGruppen();
@@ -12,7 +12,6 @@ interface Props {
 }
 const { gruppe, teilnahmen } = Astro.props.eintrag;
 const { name, firma, mitglieder } = gruppe.data;
-const schuetzenSlugs = await getSchuetzenSlugs();
 ---
 
 <Layout titel={name} beschreibung={`Gruppe ${name}${firma ? ` (${firma})` : ''}`}>
@@ -39,7 +38,7 @@ const schuetzenSlugs = await getSchuetzenSlugs();
     {
       mitglieder.map((m) => (
         <li>
-          <a href={`/schuetzen/${schuetzenSlugs.get(m.schuetzeId)}`}>{m.name}</a>
+          {m.name}
           <span class="leise">({m.jahrgang})</span>
         </li>
       ))

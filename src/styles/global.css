@@ -74,11 +74,34 @@ img { max-width: 100%; height: auto; border-radius: var(--radius); }
   padding-bottom: 0.75rem;
 }
 .kopf .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
   color: #fff;
   font-weight: 700;
   font-size: 1.15rem;
   text-decoration: none;
 }
+/* Logo ist schwarz auf transparent: weisser runder Hintergrund für die dunkle Kopfzeile */
+.kopf .logo img {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  padding: 0.2rem;
+  background: #fff;
+  border-radius: 50%;
+}
+.start-kopf {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.start-kopf img {
+  width: 7rem;
+  height: auto;
+}
+.start-kopf h1 { margin: 0; }
 .kopf nav ul {
   list-style: none;
   display: flex;

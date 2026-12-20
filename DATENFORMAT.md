@@ -61,7 +61,7 @@ Dateien ergibt.
 ## 3. Slugs (Dateinamen und Adressen der Seiten)
 
 Der **Slug** ist der Dateiname ohne Endung und gleichzeitig der letzte Teil der Adresse
-auf der Website (z.B. `/schuetzen/hans-mueller-1975`).
+(z.B. `hans-mueller-1975`). Schützen haben keine eigene Seite auf der Website; Namen erscheinen nur in den Ranglisten.
 
 ### Slug-Regel
 

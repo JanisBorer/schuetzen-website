@@ -252,24 +252,6 @@ export function scheibenRangliste(eintraege: Ranglisteneintrag[], scheibe: Schei
   );
 }
 
-/**
- * Platz eines Schützen in der Rangliste einer Scheibe, z.B. "2. / 7"; nicht geschossen → "–".
- * 10er-Scheibe: Lizenzierte und Nicht-Lizenzierte haben je eine eigene Rangliste.
- */
-export function scheibenPlatzText(
-  eintraege: Ranglisteneintrag[],
-  schuetzeId: number,
-  scheibe: Scheibe,
-  lizenzierte: Set<number>,
-): string {
-  const lizenziert = lizenzierte.has(schuetzeId);
-  const teilnehmer =
-    scheibe === '10er' ? eintraege.filter((e) => lizenzierte.has(e.schuetzeId) === lizenziert) : eintraege;
-  const liste = rangiereScheibe(teilnehmer, scheibe);
-  const eigener = liste.find((x) => x.eintrag.schuetzeId === schuetzeId);
-  return eigener ? `${eigener.platz}. / ${liste.length}` : '–';
-}
-
 /** Rangliste sortiert nach Platz, bei gleichem Platz nach Name. */
 export function sortiereRangliste(eintraege: Ranglisteneintrag[]): Ranglisteneintrag[] {
   return [...eintraege].sort((a, b) => a.platz - b.platz || vergleicheText(a.name, b.name));
@@ -279,42 +261,11 @@ export function sortiereRangliste(eintraege: Ranglisteneintrag[]): Ranglistenein
 // Schützen
 // ---------------------------------------------------------------------------
 
-export interface SchuetzeMitTeilnahmen {
-  schuetze: Schuetze;
-  teilnahmen: { wettkampf: Wettkampf; eintrag: Ranglisteneintrag }[];
-  /** Gruppen, in denen der Schütze Mitglied ist (alphabetisch). */
-  gruppen: Gruppe[];
-}
-
-/** Alle Schützen alphabetisch, je mit ihren Wettkämpfen (neueste zuerst) und Gruppen. */
-export async function getAlleSchuetzen(): Promise<SchuetzeMitTeilnahmen[]> {
-  await pruefeAlles();
-  const schuetzen = await getCollection('schuetzen');
-  const wettkaempfe = await getAlleWettkaempfe();
-  const gruppen = await getGruppenAlphabetisch();
-  return schuetzen
-    .sort((a, b) => vergleicheText(a.data.name, b.data.name) || a.data.jahrgang - b.data.jahrgang)
-    .map((schuetze) => ({
-      schuetze,
-      teilnahmen: wettkaempfe.flatMap((wettkampf) =>
-        wettkampf.data.eintraege
-          .filter((e) => e.schuetzeId === schuetze.data.id)
-          .map((eintrag) => ({ wettkampf, eintrag })),
-      ),
-      gruppen: gruppen.filter((g) => g.data.mitglieder.some((m) => m.schuetzeId === schuetze.data.id)),
-    }));
-}
-
 /** Ids aller lizenzierten Schützen (Feld "lizenziert" in der Schützen-Datei). */
 export async function getLizenzierteIds(): Promise<Set<number>> {
   return new Set(
     (await getCollection('schuetzen')).filter((s) => s.data.lizenziert === true).map((s) => s.data.id),
   );
-}
-
-/** Slug der Schützen-Seite zu einer SchuetzeId. */
-export async function getSchuetzenSlugs(): Promise<Map<number, string>> {
-  return new Map((await getCollection('schuetzen')).map((s) => [s.data.id, s.id]));
 }
 
 // ---------------------------------------------------------------------------

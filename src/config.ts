@@ -3,31 +3,34 @@
  * Hier änderst du Name, Ort und Kontakt – sie erscheinen automatisch
  * in Kopfzeile, Footer, Impressum, Datenschutz und Seitentitel.
  *
- * ⚠ Die echten Angaben fehlen noch (Erlaubnis ausstehend). Alles, was noch nicht feststeht,
- * steht auf KOMMT_NOCH («Coming soon»). Einfach durch die echten Werte ersetzen.
+ * Alles, was noch nicht feststeht, steht auf KOMMT_NOCH («Coming soon»). Einfach durch die echten Werte ersetzen.
  */
 export const KOMMT_NOCH = 'Coming soon';
 
 export const verein = {
-  name: KOMMT_NOCH,
-  kurzname: KOMMT_NOCH,
-  ort: KOMMT_NOCH,
+  name: 'Sportschützen Kleinlützel',
+  kurzname: 'SS Kleinlützel',
+  ort: 'Kleinlützel',
+  /** Vereinslogo in public/ (erscheint in Kopfzeile und Startseite). */
+  logo: '/logo.png',
   begruessung:
     'Willkommen! Wir sind ein offener Verein für Kleinkaliberschützen (50m) jeden Alters – ' +
     'liegend, kniend und stehend. Schau an einem Trainingsabend vorbei.',
   kontakt: {
-    email: KOMMT_NOCH,
+    email: 'janis.borer09@gmail.com',
     telefon: KOMMT_NOCH,
-    adresse: [KOMMT_NOCH],
+    adresse: ['Rüttiweg 509', '4245 Kleinlützel'],
   },
   /** Angaben für Impressum und Datenschutzerklärung. */
   rechtliches: {
     /** Rechtsform, z.B. «Verein im Sinne von Art. 60 ff. ZGB». */
     rechtsform: 'Verein im Sinne von Art. 60 ff. ZGB',
     /** Sitz des Vereins gemäss Statuten (Gemeinde). */
-    sitz: KOMMT_NOCH,
+    sitz: 'Kleinlützel',
     /** Postadresse für rechtliche Anfragen (oft «Vereinsname, c/o Präsident, Strasse, PLZ Ort»). */
-    postadresse: [KOMMT_NOCH],
+    postadresse: ['Sportschützen Kleinlützel', 'Rüttiweg 509', '4245 Kleinlützel'],
+    /** Wer für den Inhalt dieser Website verantwortlich ist (Impressum, Datenschutz). */
+    verantwortlich: { name: 'Janis Borer', email: 'janis.borer09@gmail.com' },
     /** Wer den Verein vertritt bzw. für die Website verantwortlich ist, z.B. { name: 'Max Muster', funktion: 'Präsident' }. */
     vertretenDurch: [{ name: KOMMT_NOCH, funktion: '' }],
     /** UID-Nummer (CHE-…), nur wenn im Handelsregister eingetragen; sonst '' (dann wird die Zeile ausgeblendet). */
@@ -41,7 +44,7 @@ export const verein = {
       datenschutz: 'https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement',
     },
     /** Datum der letzten Änderung von Impressum/Datenschutz. */
-    stand: '18. Dezember 2026',
+    stand: '20. Dezember 2026',
   },
 };
 
@@ -55,7 +58,6 @@ export const navigation = [
   { titel: 'Home', href: '/' },
   { titel: 'News', href: '/news' },
   { titel: 'Wettkämpfe', href: '/wettkaempfe' },
-  { titel: 'Schützen', href: '/schuetzen' },
   { titel: 'Gruppen', href: '/gruppen' },
   { titel: 'Verein', href: '/verein' },
 ];

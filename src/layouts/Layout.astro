@@ -21,13 +21,17 @@ const istAktiv = (href: string) => (href === '/' ? pfad === '/' : pfad === href 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={verein.logo} />
     <title>{seitenTitel}</title>
     <meta name="description" content={beschreibung} />
   </head>
   <body>
     <header class="kopf">
       <div class="container">
-        <a class="logo" href="/">{verein.name}</a>
+        <a class="logo" href="/">
+          <img src={verein.logo} alt="" width="44" height="40" />
+          <span>{verein.name}</span>
+        </a>
         <nav aria-label="Hauptnavigation">
           <ul>
             {

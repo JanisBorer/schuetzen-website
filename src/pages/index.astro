@@ -10,7 +10,10 @@ const wettkaempfe = await getNeusteWettkaempfe(3);
 ---
 
 <Layout>
-  <h1>{verein.name}</h1>
+  <div class="start-kopf" style="margin-top: 1.5rem">
+    <img src={verein.logo} alt={`Logo ${verein.name}`} width="332" height="298" />
+    <h1>{verein.name}</h1>
+  </div>
   <p class="begruessung">{verein.begruessung}</p>
 
   <h2>Neuste News</h2>
